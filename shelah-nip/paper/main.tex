@@ -1,0 +1,661 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[hidelinks,pdfauthor={z},pdftitle={Definable Henselian Valuations on Positive-Characteristic NIP Fields}]{hyperref}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\m}{\mathfrak{m}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Char}{\operatorname{char}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Th}{\operatorname{Th}}
+\newcommand{\wpAS}{\wp}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\code}[1]{{\ttfamily\def\_{\textunderscore\allowbreak}#1}}
+\emergencystretch=1.5em
+
+\title[Definable Henselian Valuations on Positive-Characteristic NIP Fields]{Definable Henselian Valuations on Positive-Characteristic NIP Fields}
+
+\DeclareRobustCommand{\signname}{\textnormal{\char122}}
+\author[\signname]{\signname}
+\date{December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We prove the positive-characteristic branch of Shelah's conjecture for NIP fields without assuming finite dp-rank, finite index of power cosets, an ambient definable topology, saturation, or perfection. Specifically, if $K$ is an infinite field of characteristic $p>0$ whose first-order theory in the pure language of rings is NIP and which is not separably closed, then $K$ admits a nontrivial Henselian valuation whose valuation ring is definable in the pure language of rings using finitely many parameters from $K$.
+
+The proof uses standard Galois, Kummer, and valuation theory (via Mathlib) and has been formally verified in Lean~4.36.0 against Mathlib~v4.36.0 (\code{D2.shelah\_positive}), with no external mathematical theorem hypotheses and only the three standard Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. Starting from Artin--Schreier quotient interpolation to obtain Artin--Schreier surjectivity and a finite separable extension $L/K$ admitting a degree-$q$ Kummer extension $T/L$ ($q \neq p$) together with a constant-field tower, we combine Frobenius subfield recognition, finite-field trace shattering, affine second-moment concentration, and simultaneous translation sampling on finite-dimensional subspaces over a fixed finite subfield $F$. This yields a congruence relation on finite-dimensional $F$-subspaces with uniformly bounded generator breadth. Its directed stabilizer ring is definable, proper, local, and closed under Lagrange reciprocal splitting, hence a nontrivial valuation ring; restricting to $K$ and applying base-field coordinate interpretation to finite integral subalgebras establishes Henselianity directly.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Prior Work}
+
+\subsection{Main results}
+
+Shelah's conjecture for NIP fields predicts that every infinite field whose first-order theory in the pure language of rings $\mathcal{L}_{\mathrm{ring}} = \{0,1,+,-,\cdot\}$ does not have the independence property (NIP) is either separably closed, real closed, or admits a nontrivial Henselian valuation. In positive characteristic, real closed fields do not occur. The main theorem of this paper settles the positive-characteristic case unconditionally on the given field itself.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $K$ be an infinite field of characteristic $p>0$ whose pure ring structure is NIP. If $K$ is not separably closed, then $K$ admits a nontrivial Henselian valuation whose valuation ring $V \subsetneq K$ is definable in $\mathcal{L}_{\mathrm{ring}}$ using finitely many parameters from $K$.
+\end{theorem}
+\noindent\emph{Formalization:} \code{D2.shelah\_positive} (\code{Shelah.lean}).
+
+The theorem applies directly to the field $K$ itself---without passing to a saturated elementary extension and without assuming finite dp-rank, perfection, finite index of multiplicative $q$-th powers, or a pre-existing definable field topology. As part of the descent step, we also obtain a direct proof of Henselianity for definable valuation rings in positive-characteristic NIP fields.
+
+\begin{theorem}[Henselianity for definable valuation rings]\label{thm:henselian-def}
+Let $K$ be an infinite NIP field of characteristic $p>0$, and let $V \subseteq K$ be a valuation subring definable in $\mathcal{L}_{\mathrm{ring}}$ with parameters from $K$. Then $V$ is a Henselian local ring.
+\end{theorem}
+\noindent\emph{Formalization:} \code{D2.definable\_valuation\_henselian} (\code{Shelah.lean}).
+
+\begin{remark}[Scope boundary]
+Theorem~\ref{thm:main} is strictly restricted to infinite fields of positive characteristic. It does not imply Shelah's conjecture in characteristic zero, the converse characterization of finite dp-rank fields, or a general classification of NIP structures. Likewise, Theorem~\ref{thm:henselian-def} proves Henselianity specifically for \emph{definable valuation subrings} of infinite positive-characteristic NIP fields rather than re-proving Johnson's full theorem~\cite{Johnson2022} for arbitrary (not necessarily definable or valuation) NIP $\F_p$-domains.
+\end{remark}
+
+\subsection{Prior work and precise attribution}
+
+Several components of our argument build directly on ideas from the model theory of fields; we record their exact provenance and boundaries:
+
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Artin--Schreier closedness in positive-characteristic NIP fields.} Kaplan, Scanlon, and Wagner~\cite{KSW2011} (Theorem~4.3 and Corollary~4.4) proved that infinite NIP fields of characteristic $p>0$ have no proper Artin--Schreier extensions, hence no finite separable extension of degree divisible by $p$ (and Corollary~4.5 of arXiv~v1 / Corollary~4.6 of the author draft further deduces containment of $\overline{\F}_p$). Our presentation derives Artin--Schreier surjectivity directly via finite-pattern interpolation (Appendix~\ref{app:as}) and uses only the minimal constant-field sub-tower $\F_{p^{e p^r}}$, without taking~\cite{KSW2011} as an external premise in the Lean main theorem.
+  \item \emph{Henselianity and dp-finite fields.} Will Johnson~\cite{Johnson2019,Johnson2020V,Johnson2020VI} resolved Shelah's conjecture for \emph{dp-finite} fields, using finite breadth ($W_n$-topologies) to control valuations; the stabilizer-ring and reciprocal-interpolation mechanism in Section~\ref{sec:ring} adapts the algebraic template of~\cite[Lemma~10.21, Theorem~10.25, Claim~10.26]{Johnson2019} from a breadth-bounded ideal topology to our finite-field majority congruence. Johnson~\cite{Johnson2019Hensel,Johnson2022} also proved the positive-characteristic Henselianity conjecture (every NIP valued field of characteristic $p>0$ is Henselian, and more generally every NIP $\F_p$-domain is a Henselian local ring~\cite[Theorem~3.22]{Johnson2022}); see also~\cite{Johnson2022Arch,SotoMoreno2026}. Subsequent work~\cite{Johnson2025,JTWY2025} links pre-existing definable ring topologies or largeness to Henselian local domains, while Johnson's ICM~2026 survey~\cite[\S\S 4, 7]{JohnsonICM2026} explicitly records the existence of a nontrivial Henselian valuation on general infinite NIP fields (outside the separably closed and real closed cases) as open.
+  \item \emph{Frobenius subfield recognition.} Conant, Freitag, Terry, and Ye~\cite{CFTY2026} recently proved that every infinite \emph{stable} field of positive characteristic is separably closed (with strongly stable fields treated in arbitrary characteristic by Johnson and Ye~\cite{JohnsonYe2026}). The Frobenius coset comparison used to isolate $C_m \subset D_m$ in Lemma~\ref{lem:collision} is adapted from~\cite[\S 2, Proposition~2.4 and Lemma~2.5]{CFTY2026}, coupled here with the Artin--Schreier trace pairing to produce an NIP contradiction rather than instability.
+  \item \emph{Artin--Schreier quotient interpolation.} The elimination of external theorem hypotheses in Appendix~\ref{app:as} (\code{Interpolate.lean}, \code{ASLocal.lean}) uses an inductive quotient interpolation for $\wpAS(t) = t^p - t$ on Frobenius- and $F$-scalar-closed additive subgroups. We explicitly do \emph{not} claim novelty for this algebraic mechanism: it is an elementary corollary of Moore matrix invertibility and linearized subspace polynomials, closely aligned with Bays's explicit inverse~\cite[Appendix~A, Fact~A.1 and Claim~A.3]{ChernikovHempel2019}, Johnson's polynomial recursion and scaled subgroup intersections~\cite[Lemmas~3.1--3.3, Theorem~3.4]{Johnson2022} and~\cite[Lemma~4.8, \S 5]{Johnson2022Arch}, Boissonneau's observation on the Artin--Schreier NIP formula~\cite[Proposition~2.3, Corollary~2.4]{Boissonneau2021}, Chernikov--Hempel~\cite[Proposition~3.5, \S 3.4]{ChernikovHempel2019}, and Hempel~\cite[Lemma~5.3, Theorem~6.3]{Hempel2014}.
+  \item \emph{Coset $V$-topologies.} Dupont, Hasson, and Kuhlmann~\cite[\S\S 4--5]{DHK2017} studied $V$-topologies generated by $H-1$ for finite-index power subgroups $H$. Our construction needs no finite-index assumption; in Remark~\ref{rem:dhk} we verify retrospectively that the resulting valuation satisfies their two-scale multiplicative separation condition.
+\end{enumerate}
+
+\subsection{Proof overview}
+
+Rather than assuming a pre-existing valuation, topology, or finite dp-rank, the proof works with finite-dimensional subspaces over a single sufficiently large finite constant subfield $F$ of a finite separable extension $L/K$ that admits a degree-$q$ Kummer extension $T/L$:
+
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Entrance (\S\ref{sec:entrance} \& Appendix~\ref{app:as}).} From NIP of $K$, Artin--Schreier quotient interpolation yields Artin--Schreier surjectivity on every finite extension of $K$. Since $K$ is not separably closed, Galois theory and Kummer theory yield a finite separable extension $L/K$, a prime $q \neq p$, a cyclic Kummer extension $T/L$ of degree $q$ (with $\zeta_q \in L$, giving $H := (L^\times)^q \subsetneq L^\times$), and a constant-field tower $\F_{p^{e p^r}} \subseteq L$ with $p^e \equiv 1 \pmod q$.
+  \item \emph{Fixed-window collision (\S\ref{sec:collision}).} Color each $a \in L^\times$ by $\chi(a) := aH$ and $0$ by its own color. If $u \mapsto \chi(b-u)$ were injective on $D_m = \F_{p^{pm}}$ for arbitrarily large $m = e p^r$, comparing $\chi(b^{p^m}-u)$ with $\chi(b-u)$ isolates $C_m = \F_{p^m}$ inside $D_m$, allowing the trace pairing $\Tr_{C_m/\F_p}(az)=0$ to shatter an $\F_p$-basis of size $m$ via a single fixed ring formula. Thus a fixed $D = D_m$ forces color collisions on every translate $b - D$ with $b \notin D$.
+  \item \emph{Dimension-uniform dominance (\S\ref{sec:dominance}).} Enlarging to a fixed finite subfield $F \supseteq D$ in the tower, random affine embeddings of $D$ force a positive color density $\ge (2|D|^2)^{-1}$ on every affine $F$-line. A second-moment argument using exact pairwise independence of $k$ independent uniform affine maps $z \mapsto t_i + r_i z$ over $(t_i, r_i) \in F \times F$ eliminates medium-density colors, making one color occupy at least $1-\delta$ of every affine $F$-line. Averaging $t$ against $t+1$ along lines and translating in $W$ lifts this to density $\ge 1-2\delta$ on every finite-dimensional $F$-subspace $W \subseteq L$, uniformly in $\dim_F W$.
+  \item \emph{Congruence and bounded breadth (\S\ref{sec:congruence}).} Recording only the majority color $C(W)$ loses information under sums, so we define $A \sim B$ by $C(A+Ft) = C(B+Ft)$ for all $t \in L$. Probabilistic voting over $(a,w,\lambda) \in A \times W \times F$ proves that $\sim$ is a congruence for both subspace sum and subspace product. Simultaneous sampling of shared row offsets $z_i \in W_{-i}+Ft_i$ and column vectors $u_S \in \sum_{j\in S} Fa_j$ proves that every finite-dimensional subspace is $\sim$-equivalent to a subspace spanned by at most $n-1$ generators, where $n$ is the non-shattering bound of the translation formula $E_H(z+u,h)$.
+  \item \emph{Stabilizer ring, locality, and Lagrange splitting (\S\ref{sec:ring}).} Define $R_W := \{x \in L : W + xW \sim W\}$ for $W \neq 0$ and $R := \bigcup_{W \neq 0} R_W$. Directedness ($R_W \cup R_Z \subseteq R_{WZ}$) makes $R$ a subring; bounded breadth makes $R$ first-order definable over $F$; scaling forces $R^\times \subseteq H \subsetneq L^\times$, so $R \neq L$. Every finite subfield $U \subseteq L$ stabilizes $\Span_F(U)$ and thus lies in $R$, making $R$ rich in finite subfields; Artin--Schreier interpolation on principal ideals $x(1-x)R$ then proves directly that $R$ is a local ring. Applying generator reduction to $n$ shifted reciprocals $(x - c_j)^{-1}$ ($c_j \in F$) and clearing denominators via Lagrange interpolation yields $y = (x-c_i)^{-1} \in R$ with $xy - c_i y = 1$; locality forces $x \in R$ or $x^{-1} \in R$, so $R$ is a nontrivial definable valuation ring of $L$.
+  \item \emph{Descent and direct Henselianity (\S\ref{sec:descent} \& Appendix~\ref{app:hensel}).} Restricting to $V := R \cap K$ gives a nontrivial valuation ring of $K$ (by integral closure) definable in $K$ with finitely many parameters (by coordinate interpretation of $L/K$). For any finite extension $E/K$ and finite $V$-subalgebra $S = \sum_{j=1}^r V c_j \subseteq E$, interpreting $S$ in $K$ via a $K$-basis of $E$---without assuming $K$ is definable inside $E$---yields the Artin--Schreier non-shattering bound on principal ideals of $S$, hence $S$ is local. Applying this to $A = V[\operatorname{roots}(f)]$ in a splitting field lifts every simple residue root to $A$, and Galois invariance + integral closure descend the root to $V$, proving $V$ is Henselian.
+\end{enumerate}
+
+\section{Preliminaries and the Galois--Kummer Entrance}\label{sec:entrance}
+
+\subsection{Ring-language NIP and interpretations}
+
+\begin{definition}[Finite-pattern NIP]\label{def:nip}
+A commutative ring $L$ satisfies \emph{ring-language NIP} (\code{RingNIP L}) if for every pair of finite index sets $r,s$ and every subset $X \subseteq L^{r \sqcup s}$ definable in $\mathcal{L}_{\mathrm{ring}}$ with parameters from $L$, there exists an integer $k \ge 2$ such that no families $(y_i)_{i \in \mathrm{Fin}\,k} \subseteq L^s$ and $(u_S)_{S \subseteq \mathrm{Fin}\,k} \subseteq L^r$ satisfy
+\[
+  (u_S, y_i) \in X \iff i \in S \qquad \text{for all } S \subseteq \mathrm{Fin}\,k \text{ and } i \in \mathrm{Fin}\,k.
+\]
+\end{definition}
+
+\begin{remark}[Exact equivalence with model-theoretic NIP]
+Definition~\ref{def:nip} is strictly equivalent to the standard model-theoretic condition that $\Th(L)$ is NIP in $\mathcal{L}_{\mathrm{ring}}$. Indeed, if $\Th(L)$ is NIP, every partitioned formula $\phi(x;y,c)$ with parameters $c \in L$ has finite VC-dimension across all models of $\Th(L)$, hence in $L$. Conversely, if \code{RingNIP L} holds, then for every parameter-free formula $\psi(x;y,z)$, treating $(y,z)$ as the parameter tuple $s$ gives a finite integer $k$ that cannot be shattered in $L$; since non-shattering of length $k$ is a first-order sentence in $\mathcal{L}_{\mathrm{ring}}$, it holds in every $M \equiv L$, so $\Th(L)$ is NIP.
+\end{remark}
+
+\begin{lemma}[Interpretation of finite field extensions]\label{lem:transfer}
+Let $L/K$ be a finite field extension.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item If $K$ is NIP, then $L$ is NIP.
+  \item If $R \subseteq L$ is a subring definable in $L$ with parameters from $L$, then $R \cap K$ is definable in $K$ with finitely many parameters from $K$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix a finite $K$-basis $b_1,\dots,b_d$ of $L$ with multiplication constants $b_j b_\ell = \sum_i c_{j\ell i} b_i$ ($c_{j\ell i} \in K$). Every ring term in $L$ translates coordinatewise into ring terms over $K$ with parameters $c_{j\ell i}$, equality translates to conjunction of $d$ coordinate equalities, and each quantifier over $L$ translates to $d$ quantifiers over $K$. Thus every $L$-definable relation $X \subseteq L^{r \sqcup s}$ pulls back to a $K$-definable relation on $K^{(r \times \mathrm{Fin}\,d) \sqcup (s \times \mathrm{Fin}\,d)}$, preserving non-shattering bounds and yielding~(a). For~(b), pulling back the membership predicate of $R$ along the coordinate map $K \hookrightarrow L$ defines $R \cap K$ in $K$; any $\mathcal{L}_{\mathrm{ring}}$-formula uses only finitely many parameters.
+\end{proof}
+
+\subsection{Artin--Schreier surjectivity and the Kummer constant-field tower}
+
+We write $\wpAS(x) := x^p - x$ for the Artin--Schreier operator in characteristic $p>0$. The following result is proved self-containedly in Appendix~\ref{app:as} without invoking external theorems.
+
+\begin{proposition}[Artin--Schreier surjectivity]\label{prop:as-surj}
+If $E$ is an infinite NIP field of characteristic $p>0$, then $\wpAS : E \to E$ is surjective.
+\end{proposition}
+
+\begin{definition}[Constant-field tower]\label{def:tower}
+Given a field $L$ of characteristic $p>0$ and an integer $q \ge 2$, a \emph{$(p,q)$-tower} in $L$ consists of an integer $e > 0$ such that $p^e \equiv 1 \pmod q$ together with, for every $r \in \N$, a finite subfield $C_{e p^r} \subseteq L$ of cardinality $p^{e p^r}$.
+\end{definition}
+
+Note that in any field of characteristic $p$, a finite subfield $C$ of cardinality $p^m$ is uniquely characterized as the root set of $X^{p^m} - X$, so $|D| = |C|^k$ automatically implies $C \subseteq D$ (\code{D2.sub\_mem\_iff\_pow}, \code{D2.nest}).
+
+\begin{proposition}[Galois--Kummer entrance]\label{prop:entrance}
+Let $K$ be an infinite NIP field of characteristic $p>0$ which is not separably closed. Then there exist a finite separable field extension $L/K$, a prime $q \neq p$, a $(p,q)$-tower in $L$, and an element $a \in L^\times \setminus (L^\times)^q$ (arising from a degree-$q$ cyclic Kummer extension $T/L$).
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:transfer}(a) and Proposition~\ref{prop:as-surj}, $\wpAS$ is surjective on every finite extension of $K$. By Lemma~\ref{lem:galois-prime-to-p} (Appendix~\ref{app:as}, \code{D2.entrance\_not\_dvd\_galois}), no finite Galois extension of $K$ has degree divisible by $p$.
+
+Since $K$ is not separably closed, there is a separable polynomial $f \in K[X]$ that does not split over $K$. Inside an algebraic closure $\Omega$ of $K$, let $E = K(\operatorname{roots}_\Omega(f))$. Then $E/K$ is finite Galois with $[E:K] > 1$. Pick a prime $q \mid [E:K]$; necessarily $q \neq p$. Let $B = K(\operatorname{roots}_\Omega(X^q - 1))$ and form the compositum $T = E \cdot B$, which is finite Galois over $K$ with $q \mid [T:K] = |\Gal(T/K)|$. By Cauchy's theorem, choose $\sigma \in \Gal(T/K)$ of order $q$, and set $L := T^{\langle \sigma \rangle}$. Then $[T:L] = q$ and $T/L$ is cyclic Galois.
+
+Let $\zeta \in B \subseteq T$ be a primitive $q$-th root of unity. The cyclotomic character $\Gal(T/K) \to (\Z/q\Z)^\times$ sends $\sigma$ to an element of order dividing $\gcd(q, q-1) = 1$, hence $\sigma(\zeta) = \zeta$ and $\zeta \in L$ (\code{entrance\_order\_prime\_fixes\_root}). By Kummer theory over $L$ (as $\zeta \in L$ and $\Char L = p \neq q$), $T = L(\alpha)$ for some $\alpha \in T$ with $a := \alpha^q \in L^\times$ and $X^q - a$ irreducible over $L$; in particular $a \notin (L^\times)^q$ (\code{entrance\_nontrivial\_kummer}).
+
+Finally, $C_0 := \F_p(\zeta) \subseteq L$ is a finite subfield of cardinality $p^e$ ($e > 0$). Since $\zeta \in C_0^\times$ has multiplicative order $q$, $q \mid (p^e - 1)$, i.e., $p^e \equiv 1 \pmod q$. Repeatedly applying Lemma~\ref{lem:const-tower} (Appendix~\ref{app:as}, \code{D2.entrance\_constant\_sequence}) using Artin--Schreier surjectivity on $L$ produces finite subfields $C_{e p^r} \subseteq L$ of cardinality $p^{e p^r}$ for all $r \ge 0$, forming a $(p,q)$-tower in $L$.
+\end{proof}
+
+\subsection{Kummer coloring}
+
+Fix $L$, $q \neq p$, and a $(p,q)$-tower in $L$ from Proposition~\ref{prop:entrance}, and write $H := (L^\times)^q \subsetneq L^\times$. For $x \in L$, define its \emph{Kummer color} (\code{D2.kth} in \code{Kummer.lean}) by
+\[
+  \chi(x) := \{ x t^q : t \in L^\times \}.
+\]
+Thus $\chi(0) = \{0\}$ is isolated as its own color, while for $x \neq 0$, $\chi(x) = xH$ is the multiplicative coset of $x$ modulo $H$. Equality of colors is given by the fixed $\mathcal{L}_{\mathrm{ring}}$-formula (\code{D2.kth\_eq}, \code{D2.ring\_kth\_definable}):
+\[
+  E_H(x,y) \iff \chi(x) = \chi(y) \iff \exists t \in L\,(t \neq 0 \land x = y t^q).
+\]
+Nonzero scaling permutes colors ($\chi(sx) = \chi(sy) \iff \chi(x) = \chi(y)$ for $s \neq 0$, \code{D2.kth\_scale}), and whenever $m = 1 + q\ell$ we have $\chi(x^m) = \chi(x)$ for all $x \in L$ (\code{D2.kth\_exp}).
+
+\section{Trace Shattering and Finite-Subfield Collisions}\label{sec:collision}
+
+Consider the fixed ring-language formula (\code{D2.TraceTest}, \code{D2.trace\_definable})
+\[
+  \Phi(a, B, b; z) \iff \exists u \in L\,\bigl(u^p - u = az \;\land\; E_H(B - u, b - u)\bigr).
+\]
+By \code{RingNIP L} (\code{D2.RingNIP.trace}), there exists an integer $j \ge 2$ such that $\Phi$ cannot shatter any $j$-tuple $(z_1,\dots,z_j) \in L^j$.
+
+\begin{lemma}[Fixed-window collision]\label{lem:collision}
+Choose $m = e p^j$ in the $(p,q)$-tower so that $m \ge j$ and $p^m \equiv 1 \pmod q$, and let $C = \F_{p^m} \subset D = \F_{p^{pm}} \subseteq L$. Then for every $b \in L \setminus D$, there exist distinct $u, v \in D$ such that $\chi(b - u) = \chi(b - v)$.
+\end{lemma}
+
+\begin{proof}
+Suppose toward a contradiction that $b \in L \setminus D$ is such that $u \mapsto \chi(b - u)$ is injective on $D$. Set $B := b^{p^m}$. Since $D$ is finite, the $m$-th iterated Frobenius $\varphi(x) = x^{p^m}$ restricts to a bijection $D \to D$. For any $u \in D$, pick $w \in D$ with $w^{p^m} = u$. Because $p^m \equiv 1 \pmod q$,
+\[
+  \chi(B - u) = \chi\bigl((b - w)^{p^m}\bigr) = \chi(b - w).
+\]
+By injectivity of $u \mapsto \chi(b-u)$ on $D$, we obtain for every $u \in D$ (\code{frobenius\_color\_test}):
+\begin{equation}\label{eq:frob-rec}
+  E_H(B - u, b - u) \iff \chi(b - w) = \chi(b - u) \iff w = u \iff u^{p^m} = u \iff u \in C.
+\end{equation}
+
+Next, let $c \in C$ and suppose $u \in L$ satisfies $u^p - u = c$. Put $t := u^{p^m} - u$. Since $c^{p^m} = c$, applying $\sigma(x) = x^p$ gives $\sigma(t) = \varphi(\sigma(u)) - \sigma(u) = \varphi(u+c) - (u+c) = t$, so $\varphi(t) = t$ and inductively $\varphi^k(u) = u + k t$ for all $k \ge 0$. Taking $k = p$ yields $u^{p^{pm}} = \varphi^p(u) = u + p t = u$, whence $u \in D$ (\code{D2.TraceAlgebra.artinSchreierRoot\_mem}).
+
+Moreover, by Hilbert's Theorem~90 for the cyclic extension $C/\F_p$ (dimension counting between $\ker(\Tr_{C/\F_p})$ and $\operatorname{im}(\wpAS|_C)$, \code{D2.TraceAlgebra.trace\_eq\_zero\_iff\_exists\_artinSchreier}), an element $c \in C$ lies in $\wpAS(C)$ if and only if $\Tr_{C/\F_p}(c) = 0$. Combining this with~\eqref{eq:frob-rec} shows that for all $a, z \in C$,
+\[
+  \Phi(a, B, b; z) \iff \exists u \in C\,(u^p - u = az) \iff \Tr_{C/\F_p}(az) = 0.
+\]
+Since $[C : \F_p] = m \ge j$ and the trace bilinear form $(x,y) \mapsto \Tr_{C/\F_p}(xy)$ is non-degenerate on the finite field $C/\F_p$, we may pick $j$ elements $z_1,\dots,z_j$ from an $\F_p$-basis of $C$ and use the trace-dual basis to find, for every $S \subseteq \{1,\dots,j\}$, an element $a_S \in C$ such that $\Tr_{C/\F_p}(a_S z_i) = 0$ if $i \in S$ and $\Tr_{C/\F_p}(a_S z_i) = 1$ if $i \notin S$ (\code{trace\_patterns}). Then $\Phi(a_S, B, b; z_i) \iff i \in S$ for all $S, i$, contradicting the choice of $j$.
+\end{proof}
+
+\section{Uniform Dominance on Affine Lines and Subspaces}\label{sec:dominance}
+
+Fix the finite subfield $D = \F_{p^{pm}} \subseteq L$ from Lemma~\ref{lem:collision}, and set $s := |D| \ge 2$. Since the $(p,q)$-tower contains finite subfields $F \supseteq D$ of arbitrarily large cardinality $Q := |F|$ (\code{D2.Tower.extract}), we may choose $F$ after fixing all non-shattering bounds.
+
+Let $k \ge 2$ be a non-shattering length for the fixed affine ring formula $E_H(A + B z, h)$ in object variable $z$ and parameter tuple $(A,B,h)$ (\code{D2.RingNIP.affine}, \code{D2.NoPatterns}).
+
+\begin{lemma}[Positive density from collisions]\label{lem:pos-density}
+Let $F \supseteq D$ be a finite subfield of $L$ with $Q = |F| \ge 2s$. Then on every affine $F$-line $\{x + z y : z \in F\}$ ($x, y \in L$), there exists a color $h$ attained on at least a $(2s^2)^{-1}$ fraction of points $z \in F$.
+\end{lemma}
+
+\begin{proof}
+If $y = 0$, the line is constant and one color has fraction $1$. Assume $y \neq 0$, and define $c(z) := \chi(x + zy)$ for $z \in F$. Choose $(t, r) \in F \times F^\times$ uniformly at random, and consider the affine embedding $\iota(u) = t + r u$ of $D$ into $F$. Let $E_0$ be the bad event that $x + \iota(u) y = 0$ for some $u \in D$. For each fixed $u \in D$ and $r \in F^\times$, at most one $t \in F$ solves $x + (t+ru)y = 0$, so $\Prb(E_0) \le s/Q \le 1/2$.
+
+When $E_0$ does not occur, put $b := -(x + ty)/(ry) \in L$. For every $u \in D$, we have $x + \iota(u)y = (-ry)(b - u) \neq 0$, so $b \notin D$. By Lemma~\ref{lem:collision} and scaling invariance of $\chi$, there exist distinct $u, v \in D$ with $c(\iota(u)) = c(\iota(v))$. For any fixed distinct $u, v \in D$, the pair $(\iota(u), \iota(v))$ is uniformly distributed over ordered pairs of distinct elements of $F$. Letting $p_\alpha := \Prb_{z \in F}[c(z) = \alpha]$ and $\rho := \max_\alpha p_\alpha$, the collision probability for a uniform distinct pair is
+\[
+  \sum_\alpha \frac{(Q p_\alpha)(Q p_\alpha - 1)}{Q(Q-1)} \le \sum_\alpha p_\alpha^2 \le \rho \sum_\alpha p_\alpha = \rho.
+\]
+Taking a union bound over the $\binom{s}{2}$ unordered pairs in $D$ gives
+\[
+  \frac{1}{2} \le 1 - \frac{s}{Q} \le \Prb(\neg E_0) \le \binom{s}{2} \rho \le s^2 \rho,
+\]
+whence $\rho \ge (2s^2)^{-1}$.
+\end{proof}
+
+\begin{lemma}[Eliminating medium-density colors]\label{lem:line-dom}
+Given any $\delta > 0$, let $\gamma := \min\bigl((2s^2)^{-1}, \delta\bigr) > 0$. If $F \supseteq D$ satisfies $Q \ge 2s$ and $Q \gamma^k > 2^k$, then on every affine $F$-line $\{x + zy : z \in F\}$ there exists a color $h$ such that
+\[
+  \Exp_{z \in F}\,\mathbf{1}\bigl[\chi(x + zy) \neq h\bigr] \le \delta.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $x, y \in L$. By Lemma~\ref{lem:pos-density}, pick a color $h$ whose set $S := \{z \in F : \chi(x+zy) = h\}$ has density $\mu := |S|/Q \ge (2s^2)^{-1}$. Suppose for contradiction that $1 - \mu > \delta$. Then both $\mu \ge \gamma$ and $1 - \mu \ge \gamma$.
+
+Draw $k$ independent uniform affine maps $g_i(z) = t_i + r_i z$, where $(t_i, r_i) \in F \times F$ (see \code{AffineSampling.lean}). For each fixed $z \in F$, as $(t_i, r_i)$ ranges uniformly over $F \times F$, $g_i(z)$ is uniform in $F$. Moreover, for any distinct $z, z' \in F$, the linear map $(t, r) \mapsto (t + rz, t + rz')$ has determinant $z' - z \neq 0$, hence is a bijection $F \times F \to F \times F$; therefore $(g_i(z), g_i(z'))$ is uniformly distributed over $F \times F$, giving exact pairwise independence across distinct points $z \neq z'$.
+
+For each pattern $\omega \in \{0,1\}^k$, let $I_z(\omega) := \mathbf{1}[\forall i,\; (\mathbf{1}_S(g_i(z)) = \omega_i)]$ and $N_\omega := \sum_{z \in F} I_z(\omega)$. For each fixed $z$, $g_1(z),\dots,g_k(z)$ are independent uniform in $F$, so $p_\omega := \Exp[I_z(\omega)] = \prod_{i=1}^k \Prb[\mathbf{1}_S(g_i(z)) = \omega_i] \ge \gamma^k$ and $\Exp[N_\omega] = Q p_\omega \ge Q \gamma^k$. For distinct $z \neq z'$, exact pairwise independence gives $\Cov(I_z(\omega), I_{z'}(\omega)) = 0$, so
+\[
+  \Var(N_\omega) = \sum_{z \in F} \Var(I_z(\omega)) \le \sum_{z \in F} \Exp[I_z(\omega)] = \Exp[N_\omega].
+\]
+By Chebyshev's inequality (\code{D2.missing\_le\_inv\_mean} in \code{AffineMoments.lean}),
+\[
+  \Prb[N_\omega = 0] \le \frac{\Var(N_\omega)}{(\Exp N_\omega)^2} \le \frac{1}{\Exp N_\omega} \le \frac{1}{Q \gamma^k}.
+\]
+Summing over all $2^k$ patterns $\omega \in \{0,1\}^k$ gives $\Prb[\exists \omega,\, N_\omega = 0] \le 2^k / (Q \gamma^k) < 1$. Hence there exist $(t_i, r_i) \in F \times F$ ($i=1,\dots,k$) such that every $\omega \in \{0,1\}^k$ is realized by some $z_\omega \in F$:
+\[
+  \chi\bigl((x + t_i y) + z_\omega (r_i y)\bigr) = h \iff \omega_i = 1.
+\]
+This shatters the affine formula $E_H(A + Bz, h)$ of length $k$, contradicting the choice of $k$.
+\end{proof}
+
+\begin{lemma}[Lifting to arbitrary finite-dimensional subspaces]\label{lem:subspace-dom}
+Assume that every affine $F$-line in $L$ has a color of exception rate at most $\delta$ (\code{Line F $\chi$ $\delta$}). Then for every finite-dimensional $F$-linear subspace $W \subseteq L$, there exists a color $C(W)$ such that
+\[
+  \Exp_{u \in W}\,\mathbf{1}\bigl[\chi(u) \neq C(W)\bigr] \le 2\delta.
+\]
+If $2\delta < 1/2$, the majority color $C(W)$ is unique; if moreover $W \neq 0$ and $2\delta + 1/Q < 1$, then $C(W) \neq \chi(0)$.
+\end{lemma}
+
+\begin{proof}
+Fix any $b \in W$. For each $u \in W$, the affine line $\{u + t b : t \in F\}$ admits a color $h_{u,b}$ with exception rate at most $\delta$. Because both $t \mapsto t$ and $t \mapsto t+1$ are bijections on $F$, comparing $t$ against $t+1$ gives
+\[
+  \Exp_{t \in F}\,\mathbf{1}\bigl[\chi(u + tb) \neq \chi(u + (t+1)b)\bigr]
+  \le \Exp_{t \in F}\,\mathbf{1}\bigl[\chi(u + tb) \neq h_{u,b}\bigr]
+    + \Exp_{t \in F}\,\mathbf{1}\bigl[\chi(u + (t+1)b) \neq h_{u,b}\bigr]
+  \le 2\delta.
+\]
+Now average over $u \in W$ and interchange the two finite expectations. For each fixed $t \in F$, the translation $u \mapsto u + tb$ is a bijection $W \to W$, so $\Exp_{u \in W}\,\mathbf{1}[\chi(u+tb) \neq \chi(u+tb+b)] = \Exp_{u \in W}\,\mathbf{1}[\chi(u) \neq \chi(u+b)]$. Hence $\Exp_{u \in W}\,\mathbf{1}[\chi(u) \neq \chi(u+b)] \le 2\delta$ for every fixed $b \in W$ (\code{D2.shift\_miss}). Finally, averaging over $b \in W$ and substituting $v = u + b$ gives
+\[
+  \Exp_{u \in W}\,\Exp_{v \in W}\,\mathbf{1}[\chi(u) \neq \chi(v)] \le 2\delta.
+\]
+Therefore some $u_0 \in W$ satisfies $\Exp_{v \in W}\,\mathbf{1}[\chi(v) \neq \chi(u_0)] \le 2\delta$, and we take $C(W) := \chi(u_0)$. Uniqueness for $2\delta < 1/2$ follows from the triangle inequality for $\mathbf{1}[\chi(v) \neq \cdot]$. If $W \neq 0$, then $|W| \ge Q$, so $\Prb_{u \in W}[u = 0] = 1/|W| \le 1/Q$, which prevents $C(W) = \chi(0)$.
+\end{proof}
+
+\section{One-Vector Equivalence, Congruence, and Bounded Breadth}\label{sec:congruence}
+
+Let $n \ge 2$ be a non-shattering length for the translation formula $\theta(u; z, h) \iff E_H(z+u, h)$ (\code{D2.RingNIP.translations}, \code{D2.NoTranslate}), and set $d := n - 1 \ge 1$. Choose $\delta > 0$ satisfying
+\[
+  \delta \le \frac{1}{32} \qquad \text{and} \qquad n \cdot 2^n \cdot (2\delta) < 1,
+\]
+and then fix a finite subfield $F \supseteq D$ in the $(p,q)$-tower whose cardinality $Q := |F|$ satisfies (\code{D2.thresholds} in \code{Combine.lean}):
+\[
+  Q \ge \max(n, 2s, 8), \qquad 4\delta + \frac{1}{Q} < \frac{1}{2}, \qquad Q \cdot \min\bigl((2s^2)^{-1}, \delta\bigr)^k > 2^k.
+\]
+By Lemma~\ref{lem:line-dom} and Lemma~\ref{lem:subspace-dom}, every finite-dimensional $F$-linear subspace $W \subseteq L$ (including $\{0\}$) has a unique majority color $C(W)$ (\code{D2.chief}) with exception rate $\le 2\delta$. Throughout Sections~\ref{sec:congruence}--\ref{sec:ring}, all subspaces $A, B, W, Z$ are finite-dimensional $F$-linear subspaces of $L$.
+
+\begin{definition}[One-vector equivalence]\label{def:eqv}
+Define an equivalence relation $\sim$ on finite-dimensional $F$-subspaces of $L$ by
+\[
+  A \sim B \iff \forall t \in L,\quad C(A + Ft) = C(B + Ft).
+\]
+\end{definition}
+
+Taking $t = 0$ gives $A \sim B \implies C(A) = C(B)$. Because multiplication by any $x \in L^\times$ bijects $W$ onto $xW$ while shifting colors by $\chi(x)$, and because $0 \cdot W = \{0\}$, we immediately have $xA \sim xB$ whenever $A \sim B$, as well as $C(xW) = C(W) \implies \chi(x) = \chi(1)$ for every nonzero $W$ and $x \neq 0$ (\code{D2.scale\_agree}, \code{D2.unit\_agree} in \code{Majority.lean}).
+
+\begin{lemma}[Congruence under addition and multiplication]\label{lem:congruence}
+If $A \sim B$, then for every finite-dimensional $F$-subspace $W \subseteq L$:
+\[
+  A + W \sim B + W \qquad \text{and} \qquad AW \sim BW,
+\]
+where $AW$ denotes the $F$-linear span of $\{aw : a \in A,\, w \in W\}$.
+\end{lemma}
+
+\begin{proof}
+We first prove $C(A + W) = C(B + W)$ (\code{D2.vote}, \code{D2.chief\_same\_add} in \code{Majority.lean}). Choose $a \in A$, $w \in W$, and $\lambda \in F$ independently and uniformly.
+\begin{itemize}[leftmargin=2em]
+  \item Conditioned on any fixed $w \in W$, the map $(a, \lambda) \mapsto a + \lambda w$ is a surjective $F$-linear map $A \times F \to A + Fw$, so its fibers have equal size and $a + \lambda w$ is uniform on $A + Fw$ (\code{D2.av\_sup}, \code{D2.av\_line} in \code{Means.lean}). Hence $\Prb_{a,\lambda}[\chi(a+\lambda w) \neq C(A+Fw)] \le 2\delta$; averaging over $w \in W$ gives $\Prb_{a,w,\lambda}[\chi(a+\lambda w) \neq C(A+Fw)] \le 2\delta$.
+  \item Conditioned on any fixed $\lambda \in F^\times$, $(a, w) \mapsto a + \lambda w$ is a surjective $F$-linear map $A \times W \to A + W$, so $a + \lambda w$ is uniform on $A + W$ and differs from $C(A+W)$ with probability at most $2\delta$. Since $\Prb[\lambda = 0] = 1/Q$, we obtain $\Prb_{a,w,\lambda}[\chi(a+\lambda w) \neq C(A+W)] \le 2\delta + 1/Q$.
+\end{itemize}
+By the triangle inequality,
+\[
+  \Prb_{w \in W}\bigl[C(A + Fw) \neq C(A + W)\bigr] \le 4\delta + \frac{1}{Q} < \frac{1}{2}.
+\]
+The same bound holds for $B$. Since $A \sim B$ gives $C(A + Fw) = C(B + Fw)$ pointwise for every $w \in W$, a union bound leaves strictly positive probability for $w \in W$ satisfying $C(A+W) = C(A+Fw) = C(B+Fw) = C(B+W)$. Replacing $W$ by $W + Ft$ for arbitrary $t \in L$ gives $A + W \sim B + W$.
+
+For $AW \sim BW$, express $W$ as a finite sum $\sum_{j=1}^r F w_j$; then $AW = \sum_{j=1}^r w_j A$ and $BW = \sum_{j=1}^r w_j B$. Scaling invariance gives $w_j A \sim w_j B$ for each $j$, and induction on $r$ via the additive congruence yields $AW \sim BW$.
+\end{proof}
+
+\begin{lemma}[Bounded generator breadth]\label{lem:breadth}
+Every finite-dimensional $F$-subspace $W \subseteq L$ is $\sim$-equivalent to a subspace spanned by at most $d = n - 1$ elements selected from any given finite generating set of $W$.
+\end{lemma}
+
+\begin{proof}
+It suffices to show that given any $n$ distinct vectors $a_1,\dots,a_n \in L$, writing $W := \Span_F(a_1,\dots,a_n)$ and $W_{-i} := \Span_F(\{a_j : j \neq i\})$, there exists $i \in \{1,\dots,n\}$ with $W \sim W_{-i}$ (\code{D2.delete\_generator} in \code{Breadth.lean}); larger finite generating sets then reduce one generator at a time by applying this to any $n$ generators and adding back the remaining generators via Lemma~\ref{lem:congruence} (\code{drop\_larger}, \code{compress} in \code{RingBuild.lean}).
+
+Suppose toward a contradiction that $W \not\sim W_{-i}$ for every $i \in \{1,\dots,n\}$. For each $i$, pick $t_i \in L$ such that $C(W_{-i} + Ft_i) \neq C(W + Ft_i)$, and set
+\[
+  A_i := W_{-i} + Ft_i \quad (i \in \mathrm{Fin}\,n), \qquad B_S := \Span_F(\{a_j : j \in S\}) \quad (S \subseteq \mathrm{Fin}\,n).
+\]
+Observe that for every pair $(i, S)$,
+\[
+  A_i + B_S = \begin{cases} W + Ft_i & \text{if } i \in S, \\ W_{-i} + Ft_i & \text{if } i \notin S. \end{cases}
+\]
+We construct a \emph{single} family of row offsets $(z_i)_{i \in \mathrm{Fin}\,n}$ and column shifts $(u_S)_{S \subseteq \mathrm{Fin}\,n}$ realizing all $n \cdot 2^n$ pairs simultaneously (\code{D2.simultaneous} in \code{Breadth.lean}): for each $(i,S)$ and $z \in A_i$, put $E_{i,S}(z) := \Exp_{u \in B_S}\,\mathbf{1}[\chi(z+u) \neq C(A_i + B_S)]$. Since $(z, u) \mapsto z + u$ pushes the uniform average on $A_i \times B_S$ forward to the uniform average on $A_i + B_S$ (\code{D2.av\_sup}), Lemma~\ref{lem:subspace-dom} yields $\Exp_{z \in A_i}[E_{i,S}(z)] \le 2\delta$. Summing over $S$ gives $\Exp_{z \in A_i}\bigl[\sum_S E_{i,S}(z)\bigr] \le 2^n (2\delta)$, so for each $i$ we may fix $z_i \in A_i$ with $\sum_S E_{i,S}(z_i) \le 2^n (2\delta)$. Then
+\[
+  \sum_{i=1}^n \sum_{S} E_{i,S}(z_i) \le n \cdot 2^n \cdot (2\delta) < 1.
+\]
+Hence for every $S \subseteq \mathrm{Fin}\,n$, $\Exp_{u \in B_S}\bigl[\sum_{i=1}^n \mathbf{1}[\chi(z_i + u) \neq C(A_i + B_S)]\bigr] = \sum_{i=1}^n E_{i,S}(z_i) < 1$, so there exists $u_S \in B_S$ for which $\chi(z_i + u_S) = C(A_i + B_S)$ holds for \emph{all} $i \in \mathrm{Fin}\,n$. Picking $h_i \in L$ with $\chi(h_i) = C(W + Ft_i)$, we obtain $E_H(z_i + u_S, h_i) \iff i \in S$ for all $i, S$, contradicting the choice of $n$ for $\theta(u; z, h)$.
+\end{proof}
+
+\section{Stabilizer Ring, Definability, Locality, and Lagrange Splitting}\label{sec:ring}
+
+For each nonzero finite-dimensional $F$-subspace $W \subseteq L$, define its stabilizer set and their union (\code{RingBuild.lean}):
+\begin{equation}\label{eq:stab-ring}
+  R_W := \{x \in L : W + xW \sim W\}, \qquad R := \bigcup_{W \neq 0} R_W.
+\end{equation}
+
+Note the \emph{shrinking property}: if $U + V \sim U$ and $V' \subseteq V$, adding $V'$ to both sides (Lemma~\ref{lem:congruence}) yields $U + V' \sim U + V + V' = U + V \sim U$ (\code{eqv\_shrink}).
+
+\begin{proposition}[Proper definable subring]\label{prop:stab-ring}
+The set $R$ is a proper subring of $L$ containing $F$, with $R^\times \subseteq H \subsetneq L^\times$, and $R$ is definable in $\mathcal{L}_{\mathrm{ring}}$ over $L$ using parameters from the finite subfield $F$. Moreover, every finite subfield $U \subseteq L$ satisfies $U \subseteq R$.
+\end{proposition}
+
+\begin{proof}
+Each $R_W$ contains $F$ (as $cW \subseteq W$ for $c \in F$) and is closed under negation (as $(-x)W = xW$). If $x, y \in R_W$, then $W + xW + yW \sim W + yW \sim W$, and $(x+y)W \subseteq xW + yW$ implies $x + y \in R_W$ by shrinking; similarly, scaling $W + yW \sim W$ by $x$ and adding $W$ yields $W + xW + xyW \sim W + xW \sim W$, so $xy \in R_W$ by shrinking. Thus each $R_W$ is a subring of $L$.
+
+By Lemma~\ref{lem:congruence}, for nonzero $W, Z$ we have $WZ \neq 0$ (as $L$ is a field) and $W + xW \sim W \implies WZ + xWZ \sim WZ$, giving $R_W \cup R_Z \subseteq R_{WZ}$. Hence $R$ is a directed union of subrings, therefore a subring of $L$. Furthermore, $W \sim Z$ implies $R_W = R_Z$, and $W \neq 0$ with $W \sim Z$ forces $Z \neq 0$ (since $x \in L^\times \setminus H$ satisfies $C(xW) \neq C(W)$, whereas $x \cdot \{0\} = \{0\}$; \code{nonzero\_eqv}).
+
+\emph{Properness.} If $x \in R^\times$, directedness gives a nonzero $P$ with $x, x^{-1} \in R_P$. Then $P + xP \sim P$ and $x(P + x^{-1}P) = xP + P \sim xP$, so $P \sim xP$ and $C(xP) = C(P)$, forcing $x \in H$ (\code{ringOf\_unit}). Since $H \neq L^\times$, $R \neq L$.
+
+\emph{Definability.} By Lemma~\ref{lem:breadth}, $x \in R$ holds if and only if
+\begin{align*}
+  \bigvee_{r=1}^{n-1} \exists (v_1,\dots,v_r) \in L^r \setminus \{0\}\;\forall t \in L\;\exists h \in L\;\Bigl(&C\bigl(\Span_F(v) + x\Span_F(v) + Ft\bigr) = \chi(h) \\
+  &\land\; C\bigl(\Span_F(v) + Ft\bigr) = \chi(h)\Bigr),
+\end{align*}
+where the generator tuple $v = (v_1,\dots,v_r)$ is quantified \emph{outside} $\forall t \in L$, and for each $t$ the \emph{same} representative $h \in L$ witnesses both majority colors (\code{ringOf\_mem}, \code{D2.tuple\_equiv\_iff}). For any finite tuple $a = (a_1,\dots,a_m) \in L^m$, the linear combination map $F^m \to \Span_F(a)$ has equal-sized fibers (\code{D2.av\_tupleSpan}), so because $2\delta < 1/2$, we have $C(\Span_F(a)) = \chi(h)$ if and only if strictly fewer than half of the $Q^m$ coefficient tuples $f \in F^m$ violate $E_H(\sum f_j a_j, h)$ (\code{D2.chief\_eq\_iff\_miss\_lt}). Since $F$ is finite and $r < n$ is bounded, each majority-color check is a finite Boolean combination of instances of $E_H$ using parameters from $F$ (\code{D2.ring\_expect\_lt\_definable} in \code{DefinLogic.lean}). Combining the outer finite disjunction over $1 \le r < n$ with the quantifier prefix $\exists v \neq 0\;\forall t\;\exists h$ yields an $\mathcal{L}_{\mathrm{ring}}$-definition of $R$ over $L$ with parameters in $F$ (\code{D2.stable\_ring\_definable} in \code{Definable.lean}).
+
+\emph{Containment of all finite subfields.} Let $U \subseteq L$ be any finite subfield (not necessarily comparable with $F$). Then $W := \Span_F(U)$ is finite-dimensional over $F$ and nonzero ($1 \in W$), and for every $u \in U$ we have $u W \subseteq W$, hence $W + uW = W \sim W$ and $u \in R_W \subseteq R$ (\code{D2.Evidence.all\_stable}, \code{D2.rich\_of\_evidence}).
+\end{proof}
+
+\begin{proposition}[Valuation ring in $L$]\label{prop:val-L}
+The subring $R \subsetneq L$ is a valuation subring of $L$: for every $x \in L$, either $x \in R$ or $x^{-1} \in R$.
+\end{proposition}
+
+\begin{proof}
+First, by Proposition~\ref{prop:as-surj} and Lemma~\ref{lem:const-tower} (Appendix~\ref{app:as}, \code{D2.entrance\_largeConstants}), $L$ contains finite subfields $U$ of arbitrarily large cardinality. By Proposition~\ref{prop:stab-ring}, all such $U$ lie inside $R$ (so $R$ satisfies \code{Rich R}). Since $R$ is definable in the NIP field $L$, Proposition~\ref{prop:as-local} (Appendix~\ref{app:as}, \code{D2.as\_local}) proves directly that $R$ is a local ring: whenever $a, b \in R$ satisfy $a + b = 1$, at least one of $a, b$ is a unit of $R$ (\code{D2.local\_test\_of\_isLocalRing}).
+
+Now let $x \in L$. If $x \in F$, then $x \in R$. Assume $x \in L \setminus F$. Because $Q = |F| \ge n$, pick $n$ distinct elements $c_0, \dots, c_{n-1} \in F$ and set $f_j := x - c_j \neq 0$ and $r_j := f_j^{-1}$. Applying Lemma~\ref{lem:breadth} to the $n$ distinct vectors $r_0,\dots,r_{n-1}$ gives an index $i$ such that
+\[
+  \Span_F(\{r_j : 0 \le j < n\}) \sim \Span_F(\{r_j : j \neq i\}).
+\]
+Set $y := r_i = (x - c_i)^{-1}$ and $P := \prod_{k=0}^{n-1} f_k \neq 0$, and scale both sides by $y^{n-1} P \neq 0$ to obtain $A \sim B$, where
+\[
+  A := y^{n-1} P \cdot \Span_F(\{r_j : 0 \le j < n\}), \qquad B := y^{n-1} P \cdot \Span_F(\{r_j : j \neq i\}).
+\]
+Put $W' := \Span_F(1, y, \dots, y^{n-2}) \neq 0$. We verify two polynomial identities (without requiring $x$ to be transcendental or of high degree over $F$; \code{RingBuild.lean}):
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item \emph{$y^{n-1} \in A$.} By Lagrange interpolation of the constant polynomial $1$ at the distinct nodes $c_0,\dots,c_{n-1} \in F$ evaluated at $x$, we have $1 = \sum_{j=0}^{n-1} \lambda_j P r_j$ for scalars $\lambda_j = \prod_{k \neq j} (c_j - c_k)^{-1} \in F$ (\code{lagrange\_one\_in\_scaled\_span}). Hence $1 \in P \cdot \Span_F(\{r_j\})$, so $y^{n-1} \in A$.
+  \item \emph{$B \subseteq W'$.} For each $j \neq i$, noting that $y f_k = y(x - c_i + c_i - c_k) = 1 + (c_i - c_k) y$, we compute (\code{normalized\_factor})
+  \[
+    y^{n-1} P r_j = \prod_{k \neq i, j} (y f_k) = \prod_{k \neq i, j} \bigl(1 + (c_i - c_k) y\bigr) \in \Span_F(1, y, \dots, y^{n-2}) = W',
+  \]
+  because the product has $n-2$ factors (\code{prod\_affine\_mem\_powerSpan}).
+\end{enumerate}
+Adding $W'$ to $A \sim B$ (Lemma~\ref{lem:congruence}) and using $B \subseteq W'$ gives $W' + A \sim W'$. Since $y W' \subseteq W' + F y^{n-1} \subseteq W' + A$, the shrinking property yields $W' + y W' \sim W'$. Therefore $y \in R_{W'} \subseteq R$ (\code{shifted\_inverse\_mem}).
+
+Finally, $(x - c_i) y = 1$ implies $xy = 1 + c_i y \in R$ and
+\[
+  (xy) + (-c_i y) = 1, \qquad xy,\; -c_i y \in R.
+\]
+By locality of $R$, either $xy \in R^\times$---giving $x^{-1} = y (xy)^{-1} \in R$---or $-c_i y \in R^\times$---giving $y^{-1} = (-c_i)(-c_i y)^{-1} \in R$ and hence $x = (xy) y^{-1} \in R$ (\code{ringOf\_valuation}). Thus $R$ is a valuation subring of $L$.
+\end{proof}
+
+\section{Descent to \texorpdfstring{$K$}{K} and Direct Henselianity}\label{sec:descent}
+
+\begin{proof}[Proof of Theorem~\ref{thm:henselian-def}]
+This argument applies to \emph{any} infinite NIP field $K$ of characteristic $p>0$ (including the separably closed case) and any valuation subring $V \subseteq K$ definable in $\mathcal{L}_{\mathrm{ring}}$ with parameters in $K$. By Proposition~\ref{prop:henselian-criterion} (Appendix~\ref{app:hensel}, \code{D2.henselian\_of\_finite\_extension\_local}), it suffices to show that for every finite field extension $E/K$ and every subring $S \subseteq E$ containing $V$ that is finitely generated as a $V$-module, $S$ is a local ring.
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Richness of $S$ (\code{D2.finite\_in\_valuation}, \code{D2.algebra\_rich}).} Any finite subfield $U \subseteq K$ lies inside $V$: if $u \in U^\times$ had $u \notin V$, then $u^{-1} \in V$ and $u = (u^{-1})^{|U|-2} \in V$, contradiction. Since $K$ is infinite NIP of characteristic $p$, $K$ contains finite subfields $U$ of arbitrarily large cardinality (\code{D2.entrance\_largeConstants}); their images under $K \hookrightarrow E$ lie in $S$, so $S$ satisfies \code{Rich S}.
+  \item \emph{Artin--Schreier non-shattering via $K$-coordinates (\code{D2.algebra\_as\_bound}).} Write $S = \sum_{j=1}^r V c_j$ ($c_j \in E$). By Lemma~\ref{lem:coord-as} (Appendix~\ref{app:hensel}), interpreting $E$ and $S$ directly inside $K$ via a finite $K$-basis of $E$---without assuming $K$ is definable inside $E$---yields the Artin--Schreier non-shattering property \code{ASBound S p} for every fractional principal $S$-module $t S$ ($t \in E$; a principal ideal of $S$ when $t \in S$).
+\end{itemize}
+Applying Proposition~\ref{prop:as-local} (\code{D2.as\_local\_of\_pattern}) to $S \subseteq E$ shows that $S$ is local. Therefore $V$ is a Henselian local ring (\code{D2.definable\_valuation\_henselian}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Starting from a non-separably-closed infinite NIP field $K$ of characteristic $p>0$, Proposition~\ref{prop:entrance} supplies a finite separable extension $L/K$, a prime $q \neq p$, a $(p,q)$-tower in $L$, and a nontrivial $q$-th power coset in $L^\times$. By Lemma~\ref{lem:transfer}(a), $L$ is NIP, so Propositions~\ref{prop:stab-ring} and~\ref{prop:val-L} construct a proper definable valuation subring $R \subsetneq L$.
+
+Define $V := R \cap K$ (\code{D2.restrictedValuationSubring} in \code{Descent.lean}). Clearly $V$ is a valuation subring of $K$. We claim $V \neq K$: if $K \subseteq R$, then because $L/K$ is finite (hence integral) and every valuation subring is integrally closed in its fraction field, every $x \in L$ is integral over $K \subseteq R$ and thus lies in $R$, contradicting $R \neq L$ (\code{D2.proper\_restrict}, \code{D2.restrictedValuationSubring\_nontrivial}). By Lemma~\ref{lem:transfer}(b), $V$ is definable in $\mathcal{L}_{\mathrm{ring}}$ over $K$ with finitely many parameters. Finally, applying Theorem~\ref{thm:henselian-def} to $V$ shows that $V$ is a Henselian local ring, completing the proof (\code{D2.shelah\_positive}).
+\end{proof}
+
+\begin{remark}[Multiplicative separation and retrospective collapse (informal check)]\label{rem:dhk}
+The observations in this remark are informal consistency checks and are \emph{not} part of the Lean formalization (only results indexed in Appendix~\ref{app:lean} are formally verified). Let $v$ be the valuation of $R$ on $L$, put $U := H - 1$, and choose $\lambda \notin H$ with $v(\lambda) > 0$ (possible by $R^\times \subseteq H$ upon inverting if needed). Since $1 + \m_R \subseteq R^\times \subseteq H$, we have $\m_R \subseteq U$. Conversely, if $z \in U \cap \lambda U$ had $v(z) \le 0$, then $1 + z/\lambda = (z/\lambda)(1 + \lambda/z) \in H$ forces $z/\lambda \in H$, while $v(z) < 0$ (via $1+z \in H$) or $v(z) = 0$ (via $R^\times \subseteq H$) both force $z \in H$, contradicting $\lambda \notin H$. Thus $U \cap \lambda U \subseteq \m_R$, yielding the two-scale multiplicative separation condition of Dupont--Hasson--Kuhlmann~\cite[\S 4]{DHK2017}:
+\[
+  \forall x, y \in L,\qquad xy \in U \cap \lambda U \implies x \in U \text{ or } y \in U.
+\]
+
+Retrospectively from $v$, every nonzero finite-dimensional $F$-subspace $W \subseteq L$ collapses to a line under $\sim$. Indeed, choose a vector $w$ of minimal valuation among a finite $F$-basis of $W$. Then $v(u) \ge v(w)$ for all $u \in W$, so $u/w \in R$, and the residue map $\pi : W \to R/\m_R$, $u \mapsto \operatorname{res}(u/w)$, is $F$-linear and nonzero (as $\pi(w) = 1 \neq 0$ and $F^\times \subseteq R^\times$ embeds into $R/\m_R$). Thus $\ker \pi$ has $F$-codimension at least $1$ in $W$, so $\Prb_{u \in W}[u/w \in \m_R] \le 1/Q < 1/2$. Whenever $u/w \in R^\times \subseteq H$, we have $\chi(u) = \chi(w)\chi(u/w) = \chi(w)$, forcing $C(W) = \chi(w)$. For any $t \in L$, applying the same argument to $W + Ft$ (whose minimal valuation among the basis vectors and $t$ is $\min(v(w), v(t))$, attained by $w$ or $t$) gives $C(W + Ft) = C(Fw + Ft)$. Hence $W \sim Fw$, and by scaling invariance of $\sim$, $R_W = R_{Fw} = R_F$, so $R = R_F$. This observation uses the already constructed valuation and is never assumed during the proof.
+\end{remark}
+
+\appendix
+
+\section{Artin--Schreier Interpolation, Surjectivity, and Locality}\label{app:as}
+
+This appendix provides the direct proofs of Proposition~\ref{prop:as-surj}, the locality criterion used in Sections~\ref{sec:ring}--\ref{sec:descent}, and the Galois and constant-tower lemmas used in Proposition~\ref{prop:entrance}. As noted in Section~1.2, the Artin--Schreier quotient interpolation in Lemma~\ref{lem:as-interp} is an elementary consequence of Moore matrix invertibility / linearized subspace polynomials (cf.\ Bays~\cite[Appendix~A]{ChernikovHempel2019}, Johnson~\cite{Johnson2022,Johnson2022Arch}, Boissonneau~\cite{Boissonneau2021}) and is included here to keep the formal proof independent of external theorem assumptions.
+
+Throughout this appendix, $K$ is a field of characteristic $p>0$, $\wpAS(t) := t^p - t$, and for any additive subgroup $J \subseteq K$ we write $\wpAS(J) := \{t^p - t : t \in J\}$ (\code{D2.ASim} in \code{Interpolate.lean}).
+
+\begin{lemma}[Artin--Schreier quotient interpolation]\label{lem:as-interp}
+Let $F \subseteq K$ be a subfield, and let $J \subseteq K$ be an additive subgroup closed under $x \mapsto x^p$ and under multiplication by $F$. For any $m \in \N$ and any finite set $S \subseteq F$ with $|S| > p^m$, there exist $a_1,\dots,a_m \in S$ such that for every target vector $(v_1,\dots,v_m) \in J^m$, there exists $x \in J$ satisfying
+\[
+  a_i^{p^m} x - v_i \in \wpAS(J) \qquad \text{for all } 1 \le i \le m.
+\]
+\end{lemma}
+
+\begin{proof}
+We argue by induction on $m$; the case $m = 0$ is vacuous with $x = 0$. Assume the result for $m$, and let $S \subseteq F$ satisfy $|S| > p^{m+1}$. Pick $b \in S \setminus \{0\}$ and define $g(w) := (w/b)^p - w/b$ on $S$. Each fiber of $g$ has size at most $p$ (roots of $X^p - X - y$, \code{D2.as\_card}), so $T := g(S) \subseteq F$ satisfies $|T| > p^m$.
+
+By the inductive hypothesis applied to $T$, choose $a_1,\dots,a_m \in T$ with the interpolation property, and pick preimages $w_1,\dots,w_m \in S$ with $g(w_j) = a_j$. Set $B_0 := b$ and $B_j := w_j$ ($1 \le j \le m$), and put $z_i := B_i / b \in F$. Given $(v_0, v_1,\dots,v_m) \in J^{m+1}$, define $V_j := v_j - z_j v_0 \in J$ ($1 \le j \le m$) and pick $u \in J$ with $a_j^{p^m} u - V_j \in \wpAS(J)$ for all $1 \le j \le m$. Set
+\[
+  t := v_0^{p^{m+1}} + u - u^p \in J, \qquad x := b^{-p^{m+1}} t \in J.
+\]
+For every $0 \le i \le m$, we have $B_i^{p^{m+1}} x = z_i^{p^{m+1}} t$. Since $J$ is Frobenius-closed, telescoping Frobenius differences gives $(z_i v_0)^{p^{m+1}} - z_i v_0 = \sum_{k=0}^{m} \wpAS\bigl((z_i v_0)^{p^k}\bigr) \in \wpAS(J)$ (\code{D2.as\_iter}), and $(z_i^{p^m} u)^p - z_i^{p^m} u \in \wpAS(J)$. Expanding in characteristic $p$ yields the identity (\code{D2.as\_step}):
+\[
+  z_i^{p^{m+1}} t - v_i = \bigl((z_i v_0)^{p^{m+1}} - z_i v_0\bigr) - \wpAS(z_i^{p^m} u) + \bigl((z_i^p - z_i)^{p^m} u - (v_i - z_i v_0)\bigr).
+\]
+For $i = 0$, $z_0 = 1$, so the last term is $0$; for $i = j \ge 1$, $z_j^p - z_j = a_j$, so the last term is $a_j^{p^m} u - V_j \in \wpAS(J)$. Hence $B_i^{p^{m+1}} x - v_i \in \wpAS(J)$ for all $0 \le i \le m$.
+\end{proof}
+
+For a subring $R \subseteq K$, we say $R$ is \emph{rich} (\code{D2.Rich R}) if for every $N \in \N$ there exist a subfield $F \subseteq R$ and a finite subset $S \subseteq F$ with $|S| > N$; we say $R$ satisfies \code{ASBound R p} if for every $d \in K$ (giving the fractional principal $R$-module $dR$, a principal ideal of $R$ when $d \in R$), there exists $m \in \N$ such that no $(t_i)_{i \in \mathrm{Fin}\,m} \subseteq K$ and $(x_A)_{A \subseteq \mathrm{Fin}\,m} \subseteq K$ satisfy $t_i x_A \in \wpAS(d R) \iff i \in A$ for all $A, i$.
+
+\begin{proposition}[Principal-ideal Artin--Schreier surjectivity and locality]\label{prop:as-local}
+Let $R \subseteq K$ be a subring satisfying \code{Rich R} and \code{ASBound R p}.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item For every $d \in R$, $\wpAS(dR) = dR$.
+  \item $R$ is a local ring.
+\end{enumerate}
+In particular, if $K$ is infinite and NIP, then $R = K$ gives Proposition~\ref{prop:as-surj}, and any definable rich subring $R \subseteq K$ is local (\code{D2.as\_local}).
+\end{proposition}
+
+\begin{proof}
+For~(a), fix $d \in R$ and set $J := dR$, which is closed under $x \mapsto x^p$ (since $d \in R$) and under multiplication by any subfield $F \subseteq R$. Suppose toward a contradiction that $y \in J \setminus \wpAS(J)$. Let $m$ be the bound given by \code{ASBound R p} for $d$, and use \code{Rich R} to pick a subfield $F \subseteq R$ and finite $S \subseteq F$ with $|S| > p^m$. By Lemma~\ref{lem:as-interp}, obtain $a_1,\dots,a_m \in S$. For each $A \subseteq \mathrm{Fin}\,m$, define $v_{A,i} := 0$ if $i \in A$ and $v_{A,i} := y$ if $i \notin A$, and pick $x_A \in J$ with $a_i^{p^m} x_A - v_{A,i} \in \wpAS(J)$. Because $y \notin \wpAS(J)$, we get $a_i^{p^m} x_A \in \wpAS(J) \iff i \in A$, contradicting \code{ASBound R p}.
+
+For~(b), let $x \in R$; we show that $x$ or $1-x$ is a unit of $R$. Put $d := x(1-x) \in R$. Since $x^p - x = x(x^{p-1} - 1) = -d \sum_{j=0}^{p-2} x^j \in dR$ (\code{D2.as\_difference}), part~(a) provides $u \in R$ with $\wpAS(du) = x^p - x$. Set $t := x - du \in R$. Then $t^p - t = (x^p - x) - \wpAS(du) = 0$, so $t^p = t$.
+\begin{itemize}[leftmargin=2em]
+  \item If $t = 0$, then $x = x(1-x)u$; if $x = 0$ then $1-x = 1$ is a unit, while if $x \neq 0$ canceling $x$ gives $(1-x)u = 1$, so $1-x \in R^\times$.
+  \item If $t \neq 0$, then $t^p = t$ implies $t^{p-1} = 1$, so $t \in R^\times$. Since $t = x(1 - (1-x)u)$, $x$ divides a unit in $R$ and hence $x \in R^\times$.
+\end{itemize}
+Thus $R$ is a local ring. Finally, if $K$ is NIP and $R \subseteq K$ is definable, the formula $t \cdot x \in \wpAS(dR) \iff \exists u \in R\,((du)^p - du = t x)$ is $\mathcal{L}_{\mathrm{ring}}$-definable, giving \code{ASBound R p} (\code{D2.RingNIP.as\_bound}). For $R = K$ with $K$ infinite, \code{Rich K} is immediate, yielding Proposition~\ref{prop:as-surj}.
+\end{proof}
+
+\begin{lemma}[Prime-to-$p$ Galois degrees]\label{lem:galois-prime-to-p}
+If $\wpAS$ is surjective on every finite extension of $K$, then no finite Galois extension $E/K$ has degree divisible by $p$.
+\end{lemma}
+
+\begin{proof}
+Suppose $p \mid [E:K] = |\Gal(E/K)|$. By Cauchy's theorem, pick $\sigma \in \Gal(E/K)$ of order $p$ and let $M := E^{\langle \sigma \rangle}$, so $[E:M] = p$ and $\Gal(E/M) = \langle \tau \rangle$. Consider $f(x) = \tau(x) - x$ and $T = \Tr_{E/M}$ as $M$-linear maps $E \to E$. We have $\ker f = M$ (dimension $1$), $\operatorname{im} f \subseteq \ker T$, and $\operatorname{im} T = M$ (dimension $1$, as $E/M$ is separable), so $\operatorname{im} f = \ker T$ by rank-nullity. Because $T(1) = [E:M] \cdot 1 = p \cdot 1 = 0$, there exists $x \in E$ with $\tau(x) = x + 1$. Then $\tau(x^p - x) = (x+1)^p - (x+1) = x^p - x$, so $a := x^p - x \in M$. By Artin--Schreier surjectivity on $M$, choose $z \in M$ with $z^p - z = a$. Then $(x-z)^p = x - z$, so $x - z \in \F_p$, whence $\tau(x-z) = x-z$. On the other hand $\tau(x-z) = x + 1 - z$, giving $1 = 0$, contradiction.
+\end{proof}
+
+\begin{lemma}[Iterated constant-field tower]\label{lem:const-tower}
+If $\wpAS : K \to K$ is surjective and $C \subseteq K$ is a finite subfield of cardinality $p^m$, then for every $r \in \N$, $K$ contains a finite subfield of cardinality $p^{m p^r}$. In particular, $K$ contains finite subfields of arbitrarily large cardinality.
+\end{lemma}
+
+\begin{proof}
+By induction on $r$, it suffices to construct a finite subfield $D \subseteq K$ of cardinality $p^{mp}$ from $C$ (\code{entrance\_next\_constant}). Since $\wpAS|_C : C \to C$ sends both $0$ and $1$ to $0$, it is not injective, hence not surjective on the finite set $C$. Pick $c \in C \setminus \wpAS(C)$, and use surjectivity on $K$ to choose $x \in K$ with $x^p - x = c$. Then $x \notin C$, and $x$ is integral over $C$ via $X^p - X - c$ of degree $p$, so $D := C(x) \subseteq K$ is a finite subfield of degree $d := [D:C] \in \{1,\dots,p\}$ and cardinality $p^{md}$. Put $\varphi(y) := y^{p^m}$ and $w := \varphi(x) - x$. Since $x \notin C$, $w \neq 0$; as in Lemma~\ref{lem:collision}, $c \in C$ gives $\sigma(w) = w$ ($\sigma(y) = y^p$), hence $\varphi(w) = w$ and $\varphi^k(x) = x + k w$ for all $k$. Because $x \in D$ has $x^{p^{md}} = x$, we obtain $x = \varphi^d(x) = x + d w$, so $d w = 0$ in $K$. Since $w \neq 0$, $p \mid d$, forcing $d = p$ and $|D| = p^{mp}$. Applying this to $C = \F_p$ gives finite subfields of cardinality $p^{p^r}$ for all $r$.
+\end{proof}
+
+\section{Base-Field Coordinate Interpretation and Direct Henselianity}\label{app:hensel}
+
+A crucial point in eliminating~\cite[Theorem~3.22]{Johnson2022} for Theorem~\ref{thm:henselian-def} is that when $E/K$ is a finite field extension, we \emph{cannot} assume that $K$ is definable inside the pure field $E$, so a finitely generated $V$-subalgebra $S = \sum_{j=1}^r V c_j \subseteq E$ need not be definable in $E$. Instead, we interpret $S$ directly in $K$ using a $K$-basis of $E$.
+
+\begin{lemma}[Coordinate Artin--Schreier bound for module-finite $R$-subalgebras]\label{lem:coord-as}
+Let $K$ be an NIP field of characteristic $p>0$, let $R \subseteq K$ be a definable subring, let $E/K$ be a finite field extension, and let $S \subseteq E$ be a subring that is module-finite over $R$, i.e., $S = \sum_{j=1}^r R c_j$ for some $c_1,\dots,c_r \in E$. Then $S$ satisfies \code{ASBound S p}.
+\end{lemma}
+
+\begin{proof}
+Fix a finite $K$-basis $b_1,\dots,b_d$ of $E$ and write $\operatorname{read} : K^d \xrightarrow{\sim} E$ for the coordinate isomorphism. Fix $t \in E$. Consider the relation on $(u, y) \in K^d \times K^d$ given by
+\[
+  \operatorname{read}(y) \cdot \operatorname{read}(u) \in \wpAS(tS) \iff \exists (a_1,\dots,a_r) \in K^r\,\Bigl[\bigl(\forall j,\, a_j \in R\bigr) \land \wpAS\Bigl(t \sum_{j=1}^r a_j c_j\Bigr) = \operatorname{read}(y)\operatorname{read}(u)\Bigr].
+\]
+Every expression $t \sum_{j=1}^r a_j c_j$, its $p$-th power, and the product $\operatorname{read}(y)\operatorname{read}(u)$ have $K$-coordinates given by $\mathcal{L}_{\mathrm{ring}}$-terms over $K$ with fixed parameters from $K$ (\code{TD.pow}, \code{TD.algebraVar}, \code{TD.linear} in \code{CoordinatesAS.lean}), and membership $a_j \in R$ is definable in $K$. Hence this relation is $\mathcal{L}_{\mathrm{ring}}$-definable in $K$ (\code{D2.algebra\_AS\_definable}). By \code{RingNIP K}, it admits a finite non-shattering bound $m$, which transfers via the bijection $\operatorname{read}^{-1} : E \xrightarrow{\sim} K^d$ directly to \code{ASBound S p}.
+\end{proof}
+
+\begin{proposition}[Henselianity from locality of finite integral subalgebras]\label{prop:henselian-criterion}
+Let $R \subseteq K$ be a valuation subring. Suppose that for every finite field extension $E/K$ and every subring $S \subseteq E$ containing $R$ that is finitely generated as an $R$-module, $S$ is a local ring (\code{D2.FiniteExtensionLocal R} in \code{HenselFinite.lean}). Then $R$ is a Henselian local ring.
+\end{proposition}
+
+\begin{proof}
+Let $f \in R[X]$ be monic, and let $a \in R$ satisfy $f(a) \in \m_R$ and $f'(a) \in R^\times$. Let $E$ be a splitting field of $f$ over $K$, and set $A := R[\operatorname{roots}_E(f)] \subseteq E$. Since $f$ is monic, each root of $f$ in $E$ is integral over $R$, so $A$ is module-finite (hence integral) over $R$ and is therefore a local ring by hypothesis (\code{D2.FiniteExtensionLocal.subalgebra}).
+
+Because $R \hookrightarrow A$ is an injective integral homomorphism of local rings, $\m_A \cap R = \m_R$: any $r \in R$ that is invertible in $A$ satisfies a monic relation $(r^{-1})^m + c_{m-1}(r^{-1})^{m-1} + \dots + c_0 = 0$ ($c_i \in R$), yielding $1 = -r(c_{m-1} + \dots + c_0 r^{m-1}) \in rR$ and hence $r \in R^\times$. In particular, $f(a) \in \m_R \subseteq \m_A$, while $f'(a) \in R^\times \subseteq A^\times$.
+
+Since $f$ splits over $A$ as a monic polynomial, $f(a) \in \m_A$, and $f'(a) \in A^\times$, factoring $f(a) = \prod_{\beta} (a - \beta)$ in the local domain $A$ forces at least one root $b \in A$ of $f$ to satisfy $b - a \in \m_A$; reducing modulo $\m_A$ shows $f'(b) \in A^\times$ (\code{D2.lift\_in\_local\_split} in \code{HenselSplit.lean}).
+
+Every $K$-automorphism $\sigma \in \operatorname{Aut}_K(E)$ permutes $\operatorname{roots}_E(f)$ and therefore restricts to an $R$-algebra automorphism of $A$. Consequently $\sigma(b) \in A$ is also a root of $f$ with $\sigma(b) - a = \sigma(b - a) \in \m_A$, hence $b - \sigma(b) \in \m_A$. Writing $0 = f(b) - f(\sigma(b)) = (b - \sigma(b))\bigl(f'(b) + (b-\sigma(b)) g\bigr)$ in the local domain $A$, where $f'(b) \in A^\times$ and $b - \sigma(b) \in \m_A$, the second factor is a unit, forcing $\sigma(b) = b$.
+
+Because $E/K$ is normal, $f(b) = 0$, $f'(b) \neq 0$ (so the minimal polynomial of $b$ over $K$ is separable), and $b$ is fixed by all $\sigma \in \operatorname{Aut}_K(E)$, every root of $\operatorname{minpoly}_K(b)$ in $E$ equals $b$, forcing $b \in K$ (\code{D2.mem\_base\_of\_fixed\_simple\_root} in \code{HenselNormal.lean}). Finally, $b$ is integral over $R$ (as $f$ is monic) and $R$ is a valuation ring of $K$ (hence integrally closed in $K$), so $b \in R$. Injectivity of $R \hookrightarrow A$ gives $f(b) = 0$ in $R$, and $b - a \in \m_A \cap R = \m_R$. Thus $R$ is Henselian.
+\end{proof}
+
+\section{Complete 32-Module Lean 4.36.0 Formalization Map}\label{app:lean}
+
+The entire proof of Theorems~\ref{thm:main} and~\ref{thm:henselian-def} has been formally verified in Lean~4.36.0 against Mathlib~v4.36.0 with zero \code{sorry}, zero custom axioms, and no external mathematical theorem hypotheses. An ASCII transcription of the type-checked statement and axiom footprint from \code{lean/Shelah.lean} (where the exact Unicode Lean source resides) is:
+
+\begin{verbatim}
+def D2.RingNIP.{u_1} : (L : Type u_1) -> [CommRing L] -> Prop :=
+fun L [CommRing L] =>
+  forall (r s : Type) [Finite r] [Finite s] (X : Set (r Sum s -> L)),
+    Set.univ.Definable ring X ->
+    exists k, 2 <= k /\ not (exists y u,
+      forall (S : Set (Fin k)) (i : Fin k),
+        Sum.elim (u S) (y i) in X <-> i in S)
+
+D2.shelah_positive.{u} {K : Type u} [Field K] {p : Nat}
+  [Fact (Nat.Prime p)] [CharP K p] [Infinite K]
+  (h : D2.RingNIP K) (hns : not (IsSepClosed K)) :
+  exists V : ValuationSubring K,
+    V.valuation.IsNontrivial /\ HenselianLocalRing V /\
+    exists S : Finset K, (S : Set K).Definable_1 ring (V : Set K)
+
+'D2.definable_valuation_henselian' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+'D2.shelah_positive' depends on axioms:
+  [propext, Classical.choice, Quot.sound]
+\end{verbatim}
+
+Table~\ref{tab:lean-map} indexes all 32 Lean modules in exact topological verification order (\code{lean/check.sh}), together with their primary public interfaces (relative to \code{namespace D2}, with nested namespaces such as \code{TraceAlgebra} and \code{Coordinates} indicated explicitly) and corresponding paper sections (abbreviations: Def.\ = Definition, Lem.\ = Lemma, Prop.\ = Proposition, Thm.\ = Theorem, \S\ = Section).
+
+\begin{longtable}{@{}r>{\ttfamily}l>{\raggedright\arraybackslash}p{0.40\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}@{}}
+\caption{Complete 32-module Lean~4.36.0 verification map.}\label{tab:lean-map}\\
+\toprule
+\# & \textrm{\textbf{Module}} & \textbf{Key Lean Interfaces (\code{namespace D2})} & \textbf{Paper Reference} \\
+\midrule
+\endfirsthead
+\toprule
+\# & \textrm{\textbf{Module}} & \textbf{Key Lean Interfaces (\code{namespace D2})} & \textbf{Paper Reference} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+1  & Base.lean              & \code{mark}, \code{NoAffine}, \code{NoTranslate}, \code{Line}, \code{Eqv}, \code{Evidence} & \S\ref{sec:dominance}, Def.~\ref{def:eqv} \\
+2  & Means.lean             & \code{av}, \code{av\_sup}, \code{av\_image}, \code{av\_line}, \code{av\_scale} & \S\ref{sec:dominance}--\S\ref{sec:congruence} \\
+3  & Majority.lean          & \code{has\_majority}, \code{chief}, \code{chief\_le}, \code{vote}, \code{add\_agree}, \code{scale\_agree}, \code{unit\_agree} & Lem.~\ref{lem:subspace-dom}, Lem.~\ref{lem:congruence} \\
+4  & Kummer.lean            & \code{kth}, \code{TraceTest}, \code{NoTrace}, \code{Hit}, \code{kth\_eq}, \code{kth\_law}, \code{kth\_scale}, \code{kth\_exp} & \S\ref{sec:entrance} (Kummer coloring) \\
+5  & TraceAlgebra.lean      & \code{sub\_mem\_iff\_pow}, \code{TraceAlgebra.artinSchreierRoot\_mem}, \code{TraceAlgebra.trace\_eq\_zero\_iff\_exists\_artinSchreier} & Lem.~\ref{lem:collision} \\
+6  & TraceHit.lean          & \code{trace\_hit} & Lem.~\ref{lem:collision} \\
+7  & AffineSampling.lean    & \code{affineEval}, \code{affine\_expect\_one}, \code{affine\_expect\_two}, \code{expect\_pi\_product} & Lem.~\ref{lem:line-dom} \\
+8  & AffineMoments.lean     & \code{mark\_nonnegative}, \code{mark\_product}, \code{missing\_le\_inv\_mean} & Lem.~\ref{lem:line-dom} \\
+9  & AffineCollision.lean   & \code{affine\_dense\_of\_collisions}, \code{dense\_colors\_of\_finite\_collisions} & Lem.~\ref{lem:pos-density} \\
+10 & Affine.lean            & \code{affine\_exception\_le}, \code{line\_of\_dense\_colors}, \code{line\_of\_finite\_collisions} & Lem.~\ref{lem:line-dom} \\
+11 & Breadth.lean           & \code{simultaneous}, \code{delete\_generator}, \code{evidence\_of\_line} & Lem.~\ref{lem:breadth} \\
+12 & RingBuild.lean         & \code{Evidence.stabilizerRing}, \code{Evidence.buildRing}, \code{Evidence.all\_stable} & Prop.~\ref{prop:stab-ring}, Prop.~\ref{prop:val-L} \\
+13 & Combine.lean           & \code{NoPatterns}, \code{points}, \code{line\_of\_hit}, \code{thresholds}, \code{Bounded}, \code{LocalTest}, \code{build\_from\_hit} & \S\ref{sec:congruence}--\S\ref{sec:ring} \\
+14 & Constants.lean         & \code{Tower}, \code{tower\_of\_constants}, \code{nest}, \code{Tower.extract} & Def.~\ref{def:tower}, \S\ref{sec:collision} \\
+15 & DefinLogic.lean        & \code{ring\_term\_*}, \code{ring\_eq\_definable}, \code{ring\_kth\_definable}, \code{ring\_expect\_lt\_definable} & Prop.~\ref{prop:stab-ring} \\
+16 & DefinSemantics.lean    & \code{tupleSpan}, \code{av\_tupleSpan}, \code{chief\_eq\_iff\_miss\_lt}, \code{tuple\_equiv\_iff} & Prop.~\ref{prop:stab-ring} \\
+17 & Definable.lean         & \code{stable\_ring\_definable}, \code{stable\_ring\_finitely\_definable} & Prop.~\ref{prop:stab-ring} \\
+18 & Descent.lean           & \code{local\_test\_of\_isLocalRing}, \code{proper\_restrict}, \code{restrictedValuationSubring}, \code{restrictedValuationSubring\_nontrivial} & \S\ref{sec:ring}--\S\ref{sec:descent} \\
+19 & EntranceAS.lean        & \code{entrance\_mem\_fixedField\_zpowers\_iff}, \code{entrance\_not\_dvd\_galois} & Lem.~\ref{lem:galois-prime-to-p} \\
+20 & EntranceConstants.lean & \code{entrance\_constant\_sequence}, \code{entrance\_largeConstants} & Lem.~\ref{lem:const-tower} \\
+21 & Entrance.lean          & \code{exists\_kummer\_tower} & Prop.~\ref{prop:entrance} \\
+22 & Patterns.lean          & \code{RingNIP}, \code{RingNIP.affine}, \code{RingNIP.translations}, \code{trace\_definable}, \code{RingNIP.trace} & Def.~\ref{def:nip}, \S\ref{sec:collision}--\S\ref{sec:congruence} \\
+23 & Interpolate.lean       & \code{as\_card}, \code{ASim}, \code{as\_iter}, \code{as\_step}, \code{as\_interpolate} & Lem.~\ref{lem:as-interp} \\
+24 & ASLocal.lean           & \code{principal}, \code{Rich}, \code{ASBound}, \code{RingNIP.as\_bound}, \code{as\_onto\_of\_pattern}, \code{as\_surjective}, \code{as\_local\_of\_pattern}, \code{as\_local} & Prop.~\ref{prop:as-surj}, Prop.~\ref{prop:as-local} \\
+25 & DirectCore.lean        & \code{points\_card}, \code{points\_mem}, \code{rich\_of\_evidence}, \code{direct\_core} & Prop.~\ref{prop:val-L} \\
+26 & Transfer.lean          & \code{Coordinates.TD}, \code{Coordinates.coord\_prod}, \code{RingNIP.extension}, \code{restrict\_def} & Lem.~\ref{lem:transfer} \\
+27 & CoordinatesAS.lean     & \code{Coordinates.TD.pow}, \code{Coordinates.TD.algebraVar}, \code{Coordinates.TD.linear}, \code{algebra\_AS\_definable}, \code{algebra\_as\_bound} & Lem.~\ref{lem:coord-as} \\
+28 & HenselFinite.lean      & \code{FiniteExtensionLocal}, \code{FiniteExtensionLocal.subalgebra} & Prop.~\ref{prop:henselian-criterion} \\
+29 & HenselSplit.lean       & \code{lift\_in\_local\_split} & Prop.~\ref{prop:henselian-criterion} \\
+30 & HenselNormal.lean      & \code{mem\_base\_of\_fixed\_simple\_root} & Prop.~\ref{prop:henselian-criterion} \\
+31 & Hensel.lean            & \code{henselian\_of\_finite\_extension\_local} & Prop.~\ref{prop:henselian-criterion} \\
+32 & Shelah.lean            & \code{finite\_in\_valuation}, \code{algebra\_rich}, \code{definable\_valuation\_henselian}, \code{shelah\_positive} & Thm.~\ref{thm:main}, Thm.~\ref{thm:henselian-def} \\
+\end{longtable}
+
+\begin{thebibliography}{99}
+
+\bibitem{Boissonneau2021}
+B.~Boissonneau, \emph{Artin--Schreier extensions and combinatorial complexity in henselian valued fields}, arXiv:2108.12678v2 (2021).
+
+\bibitem{ChernikovHempel2019}
+A.~Chernikov and N.~Hempel (with an appendix by M.~Bays), \emph{On $n$-dependent groups and fields~II}, arXiv:1912.02385v3 (2019).
+
+\bibitem{CFTY2026}
+G.~Conant, J.~Freitag, C.~Terry, and J.~Ye, \emph{Progress on the Stable Fields Conjecture}, arXiv:2611.31356v2 (2026).
+
+\bibitem{DHK2017}
+K.~Dupont, A.~Hasson, and S.~Kuhlmann, \emph{Definable Valuations induced by multiplicative subgroups and NIP Fields}, arXiv:1704.02910v4 (2017).
+
+\bibitem{Hempel2014}
+N.~Hempel, \emph{On $n$-dependent groups and fields}, arXiv:1401.4880v3 (2014).
+
+\bibitem{Johnson2019}
+W.~Johnson, \emph{Dp-finite fields~I: infinitesimals and positive characteristic}, arXiv:1903.11322v2 (2019).
+
+\bibitem{Johnson2019Hensel}
+W.~Johnson, \emph{Dp-finite fields~II: the canonical topology and its relation to henselianity}, arXiv:1910.05932v2 (2019).
+
+\bibitem{Johnson2020V}
+W.~Johnson, \emph{Dp-finite fields~V: topological fields of finite weight}, arXiv:2004.14732v1 (2020).
+
+\bibitem{Johnson2020VI}
+W.~Johnson, \emph{Dp-finite fields~VI: the dp-finite Shelah conjecture}, arXiv:2005.13989v1 (2020).
+
+\bibitem{Johnson2022}
+W.~Johnson, \emph{Henselianity in NIP $\mathbb{F}_p$-algebras}, arXiv:2111.02095v1 (2021).
+
+\bibitem{Johnson2022Arch}
+W.~Johnson, \emph{Type-definable NIP fields are Artin--Schreier closed}, arXiv:2201.02778v1 (2022).
+
+\bibitem{Johnson2025}
+W.~Johnson, \emph{Translating between NIP integral domains and topological fields}, arXiv:2504.10927v1 (2025).
+
+\bibitem{JohnsonICM2026}
+W.~Johnson, \emph{Henselianity and NIP fields}, Proceedings of the International Congress of Mathematicians 2026, doi:10.1137/25M1805412.
+
+\bibitem{JTWY2025}
+W.~Johnson, C.-M.~Tran, E.~Walsberg, and J.~Ye, \emph{Large implies henselian}, arXiv:2508.10886v2 (2025).
+
+\bibitem{JohnsonYe2026}
+W.~Johnson and J.~Ye, \emph{Strongly stable fields}, arXiv:2610.41430v1 (2026).
+
+\bibitem{KSW2011}
+I.~Kaplan, T.~Scanlon, and F.~O.~Wagner, \emph{Artin--Schreier extensions in NIP and simple fields}, arXiv:1009.5421v1 (2010; theorem/corollary numbering cited from arXiv~v1).
+
+\bibitem{SotoMoreno2026}
+P.~A.~Soto Moreno, \emph{On some NIP Fragments of Fields}, arXiv:2602.03261v3 (2026).
+
+\end{thebibliography}
+
+\end{document}

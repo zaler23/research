@@ -1,0 +1,46 @@
+name = "shelah-nip"
+version = "0.1.0"
+defaultTargets = ["Shelah"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Shelah"
+srcDir = "lean"
+roots = [
+  "Base",
+  "Means",
+  "Majority",
+  "Kummer",
+  "TraceAlgebra",
+  "TraceHit",
+  "AffineSampling",
+  "AffineMoments",
+  "AffineCollision",
+  "Affine",
+  "Breadth",
+  "RingBuild",
+  "Combine",
+  "Constants",
+  "DefinLogic",
+  "DefinSemantics",
+  "Definable",
+  "Descent",
+  "EntranceAS",
+  "EntranceConstants",
+  "Entrance",
+  "Patterns",
+  "Interpolate",
+  "ASLocal",
+  "DirectCore",
+  "Transfer",
+  "CoordinatesAS",
+  "HenselFinite",
+  "HenselSplit",
+  "HenselNormal",
+  "Hensel",
+  "Shelah"
+]
