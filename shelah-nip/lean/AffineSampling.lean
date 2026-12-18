@@ -7,7 +7,7 @@ noncomputable section
 
 namespace D2
 
-/-- 仿射系数的有限样本包含零斜率；两个异点的像仍相互独立。 -/
+/-- Finite sampling of affine coefficients includes zero slope; images of two distinct points remain independent. -/
 def affineEval {F : Type*} [Field F] (a : F × F) (x : F) : F :=
   a.1 + a.2 * x
 
@@ -52,7 +52,7 @@ private def splitPairs (I A B : Type*) : (I → A × B) ≃ (I → A) × (I → 
 variable {F : Type*} [Field F] [Fintype F]
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- 同一点在所有独立抽取的仿射函数下构成一组均匀样本。 -/
+/-- Evaluating independently drawn affine maps at a fixed point yields a uniform sample. -/
 theorem affine_expect_one (x : F) (f : (I → F) → ℚ) :
     (𝔼 a : I → F × F, f (fun i => affineEval (a i) x)) = 𝔼 z : I → F, f z := by
   let e := (Equiv.piCongrRight (fun _ : I => evalOnePerm x)).trans (splitPairs I F F)
@@ -63,7 +63,7 @@ theorem affine_expect_one (x : F) (f : (I → F) → ℚ) :
       rw [← Finset.univ_product_univ, Finset.expect_product]
       simp
 
-/-- 两个异点在独立抽取的同一组仿射函数下，给出独立的两组均匀样本。 -/
+/-- Evaluating the same independently drawn affine maps at two distinct points yields two independent uniform samples. -/
 theorem affine_expect_two {x y : F} (h : x ≠ y) (f g : (I → F) → ℚ) :
     (𝔼 a : I → F × F, f (fun i => affineEval (a i) x) * g (fun i => affineEval (a i) y)) =
       (𝔼 z : I → F, f z) * (𝔼 z : I → F, g z) := by
@@ -89,7 +89,7 @@ theorem affine_pair_expect {x y : F} (h : x ≠ y) (f : F → F → ℚ) :
     _ = _ := by rw [← Finset.univ_product_univ, Finset.expect_product]
 
 omit [Field F] in
-/-- 均匀抽取有限元组时，各位置期望可相乘。 -/
+/-- Expectations over uniformly drawn finite tuples factor across coordinates. -/
 theorem expect_pi_product (f : I → F → ℚ) :
     (𝔼 z : I → F, ∏ i : I, f i (z i)) = ∏ i : I, (𝔼 z : F, f i z) := by
   classical

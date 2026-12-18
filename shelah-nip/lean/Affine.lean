@@ -11,7 +11,7 @@ namespace D2
 variable {F L Γ : Type*} [Field F] [Field L] [Algebra F L] [Fintype F]
 variable {col : L → Γ} {n : ℕ} {ρ δ : ℚ}
 
-/-- 有正密度的一色若无仿射打散，余色密度在充分大的常数域上至多为 δ。 -/
+/-- A color of positive density without affine shattering has complement density at most δ over a sufficiently large constant subfield. -/
 theorem affine_exception_le
     (hna : NoAffine F col n) (hρ : 0 < ρ) (hδ : 0 < δ)
     (hQ : (2 : ℚ)^n < (Fintype.card F : ℚ) * (min ρ δ)^n)
@@ -89,7 +89,7 @@ theorem line_of_dense_colors
   obtain ⟨h, hmass⟩ := hdense x y
   exact ⟨h, affine_exception_le hna hρ hδ hQ x y h hmass⟩
 
-/-- 固定碰撞集和仿射不打散共同推出所有仿射直线的主色界。 -/
+/-- A fixed collision window and affine non-shattering together yield the dominant-color bound on all affine lines. -/
 theorem line_of_finite_collisions (D : Finset F)
     (hD : 1 < D.card) (hQ : 2 * D.card ≤ Fintype.card F)
     (hna : NoAffine F col n) (hδ : 0 < δ)

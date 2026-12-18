@@ -511,7 +511,7 @@ namespace D2
 variable {F L Γ : Type*} [Field F] [Field L] [Algebra F L]
 variable {C : Submodule F L → Γ} {col : L → Γ} {n : ℕ}
 
-/-- 实际稳定任一非零有限维子空间的元素都属于构造的有界表示子环。 -/
+/-- Every element stabilizing some nonzero finite-dimensional subspace belongs to the bounded-representation stabilizer subring. -/
 theorem Evidence.all_stable (e : Evidence col C n)
     (hproper : ∃ x : L, x ≠ 0 ∧ col x ≠ col 1)
     (R : Subring L)

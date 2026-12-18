@@ -28,6 +28,12 @@ theorem D2.shelah_positive.{u} {K : Type u} [Field K] {p : ℕ} [Fact (Nat.Prime
 - **Standard axioms only**: `#print axioms D2.shelah_positive` and `#print axioms D2.definable_valuation_henselian` depend solely on `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, zero custom axioms, and zero `native_decide`.
 - **Exact scope**: applies directly to the positive-characteristic infinite NIP field $K$ itself, without assuming finite dp-rank, perfection, saturation, finite index of power cosets, or an ambient definable topology. It does not address characteristic zero.
 
+### Manuscript-Level Classification Corollary (Corollary 1.3)
+
+Combining Theorem 1.1 (`D2.shelah_positive`) with the equicharacteristic-$p$ NIP transfer and classification theorems of Jahnke (2024) and Anscombe–Jahnke (2024), **Corollary 1.3** in `paper/main.tex` characterizes the canonical Henselian valuation $v_K$ of every infinite non-separably-closed positive-characteristic NIP field $K$: $v_K$ is nontrivial with algebraically closed residue field $k \models \mathrm{ACF}_p$ and $p$-divisible value group $\Gamma = v_K K$, $(K, v_K)$ is a separably defectless (equivalently, separably algebraically maximal) Kaplansky valued field, and in the valued-field language $\mathcal{L}_{\mathrm{val}}$ its complete theory is $T^{\mathrm{sd}}_e(\widetilde{\mathbb{F}}_p, \Gamma)$ (where $[K : K^p] = p^e$, $e \in \mathbb{N} \cup \{\infty\}$; in the perfect case $e = 0$, $(K, v_K) \equiv (\widetilde{\mathbb{F}}_p((\Gamma)), v_\Gamma)$).
+
+- **Verification boundary**: Theorems 1.1 and 1.2 are formally verified in Lean 4.36.0 with zero external axioms (`[propext, Classical.choice, Quot.sound]`). Corollary 1.3 relies on the cited external literature (Jahnke 2024, Anscombe–Jahnke 2024, Jahnke–Simon 2020, Jahnke–Koenigsmann 2015, Kuhlmann 2016, Delon 1982) and is therefore stated solely in the manuscript so that the 32 Lean modules remain completely axiom-free.
+
 ## Repository Contents
 
 - `paper/main.tex` and `paper/main.pdf`: Paper presenting the main proof in Sections 1–7, supporting proofs for Artin–Schreier locality and direct Henselianity in Appendices A–B, and a complete 32-module Lean interface map in Appendix C.
@@ -87,4 +93,9 @@ The 32 Lean modules in `lean/` (verified in topological order by `lean/check.sh`
 
 ## Prior Work Attribution
 
-Key algebraic and model-theoretic ingredients build on Kaplan–Scanlon–Wagner (2011, arXiv:1009.5421), Dupont–Hasson–Kuhlmann (2017, arXiv:1704.02910), Johnson (2019–2026, arXiv:1903.11322, 1910.05932, 2004.14732, 2005.13989, 2111.02095, 2201.02778, 2504.10927, ICM 2026), Bays / Chernikov–Hempel (2019, arXiv:1912.02385v3), Boissonneau (2021, arXiv:2108.12678v2), and Conant–Freitag–Terry–Ye (2026, arXiv:2611.31356v2). In particular, the Artin–Schreier quotient interpolation in `Interpolate.lean` is an elementary corollary of Moore matrix invertibility and is not claimed as a new algebraic lemma. Full references appear in `paper/main.tex`.
+Key algebraic and model-theoretic ingredients build on Kaplan–Scanlon–Wagner (2011, arXiv:1009.5421), Dupont–Hasson–Kuhlmann (2017, arXiv:1704.02910), Johnson (2019–2026, arXiv:1903.11322, 1910.05932, 2004.14732, 2005.13989, 2111.02095, 2201.02778, 2504.10927, ICM 2026), Bays / Chernikov–Hempel (2019, arXiv:1912.02385v3), Boissonneau (2021, arXiv:2108.12678v2), and Conant–Freitag–Terry–Ye (2026, arXiv:2611.31356v2). The manuscript-level classification corollary (Corollary 1.3) additionally invokes Engler–Prestel (2005), Jahnke–Koenigsmann (2015), Simon (2015), Kuhlmann (2016), Jahnke–Simon (2020), Jahnke (2024, J. Math. Log. 24, no. 2, 2350006), Anscombe–Jahnke (2024, J. Lond. Math. Soc. 109, no. 3, e12868), and Delon (1982). In particular, the Artin–Schreier quotient interpolation in `Interpolate.lean` is an elementary corollary of Moore matrix invertibility and is not claimed as a new algebraic lemma. Full references appear in `paper/main.tex`.
+
+## Licensing
+
+- **Lean 4.36.0 formalization and scripts** (`lean/`, `lakefile.toml`, `lean-toolchain`): [Apache License 2.0](../LICENSE) (`Apache-2.0`).
+- **Manuscript** (`paper/main.tex`, `paper/main.pdf`): [Creative Commons Attribution 4.0 International (`CC-BY-4.0`)](https://creativecommons.org/licenses/by/4.0/).

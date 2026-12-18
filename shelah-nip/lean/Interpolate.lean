@@ -6,7 +6,7 @@ noncomputable section
 namespace D2
 variable {K : Type*} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
 
-/- 归一化后，Artin–Schreier 映射每个纤维至多有 p 个点。 -/
+/- After normalization, each fiber of the Artin-Schreier map has at most p points. -/
 open Polynomial in
 omit [CharP K p] in
 theorem as_card (S : Finset K) (b : K) (hb : b ≠ 0) :
@@ -55,7 +55,7 @@ theorem as_iter (closed : ∀ x ∈ J, x^p ∈ J) {x : K} (hx : x ∈ J) (n : �
       simpa using (ASim p J).add_mem (as_one h.1) h.2⟩
 
 
-/-- 一次消去保留的是整个 AS 商。c 和 u 无须独立。 -/
+/-- A single elimination step preserves the entire Artin-Schreier quotient; c and u need not be independent. -/
 theorem as_step (closed : ∀ x ∈ J, x^p ∈ J)
     (smul : ∀ t ∈ F, ∀ x ∈ J, t*x ∈ J) {z c u v : K} (n : ℕ)
     (hz : z ∈ F) (hc : c ∈ J) (hu : u ∈ J)
@@ -69,8 +69,8 @@ theorem as_step (closed : ∀ x ∈ J, x^p ∈ J)
     ← pow_mul z p (p^n), Nat.mul_comm p (p^n), pow_mul]
   ring
 
-/-- 给定足够多标量，可同时指定 n 个测试在 J / (Frob−1)J 中的任意取值。
-样本点在选目标前固定。 -/
+/-- Given enough scalars, one can simultaneously prescribe arbitrary values of n tests in J / (Frob - 1)J.
+Sample points are fixed before choosing targets. -/
 theorem as_interpolate (closed : ∀ x ∈ J, x^p ∈ J)
     (smul : ∀ t ∈ F, ∀ x ∈ J, t*x ∈ J) (n : ℕ) (S : Finset K)
     (hSF : ∀ a ∈ S, a ∈ F) (hs : p^n < S.card) :

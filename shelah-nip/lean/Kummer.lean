@@ -5,7 +5,7 @@ noncomputable section
 namespace D2
 variable {L : Type*} [Field L]
 
-/-- 乘法 q 次幂陪集，零单独成类。 -/
+/-- Multiplicative q-th power cosets, with zero in its own class. -/
 def kth (q : ℕ) (x : L) : Set L := {y | ∃ t : L, t ≠ 0 ∧ y = x*t^q}
 
 def TraceTest (p q : ℕ) (a B b z : L) : Prop :=

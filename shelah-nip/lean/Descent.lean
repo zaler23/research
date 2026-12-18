@@ -19,7 +19,7 @@ private theorem unit_value_mem_inverse (R : Subring K) (a : R) (ha : IsUnit a) :
   rw [← Units.val_inv_eq_inv_val]
   exact (↑u⁻¹ : R).property
 
-/-- 局部环中和为一的两个元素至少有一个在本环内可逆。 -/
+/-- In a local ring, if two elements sum to 1 then at least one is a unit in the ring. -/
 theorem local_test_of_isLocalRing (R : Subring K) [IsLocalRing R] : LocalTest R := by
   intro a b ha hb hab
   let ra : R := ⟨a, ha⟩
@@ -36,13 +36,13 @@ theorem valuation_ring_of_mem_or_inv_mem (R : Subring K)
 
 variable [Algebra K L]
 
-/-- 二择性质沿原域嵌入直接限制。 -/
+/-- The valuation dichotomy restricts directly along the field embedding. -/
 theorem restrict_mem_or_inv_mem (R : Subring L) (h : ∀ x : L, x ∈ R ∨ x⁻¹ ∈ R) :
     ∀ x : K, x ∈ R.comap (algebraMap K L) ∨ x⁻¹ ∈ R.comap (algebraMap K L) := by
   intro x
   simpa only [Subring.mem_comap, map_inv₀] using h (algebraMap K L x)
 
-/-- 赋值环在代数子扩张上的限制仍真。对有限扩张，通过整闭性给出直接证明。 -/
+/-- Restricting a proper valuation ring to an algebraic subfield remains proper; for finite extensions this follows directly from integral closure. -/
 theorem proper_restrict [FiniteDimensional K L] (R : Subring L) (hR : R ≠ ⊤)
     (h : ∀ x : L, x ∈ R ∨ x⁻¹ ∈ R) : R.comap (algebraMap K L) ≠ ⊤ := by
   intro htop
@@ -63,7 +63,7 @@ theorem proper_restrict [FiniteDimensional K L] (R : Subring L) (hR : R ≠ ⊤)
   rw [← hu]
   exact u.property
 
-/-- 把限制后的子环直接打包为 mathlib 的赋值子环。 -/
+/-- Package the restricted subring directly as a Mathlib ValuationSubring. -/
 def restrictedValuationSubring (R : Subring L) (h : ∀ x : L, x ∈ R ∨ x⁻¹ ∈ R) :
     ValuationSubring K :=
   (ValuationSubring.ofSubring R h).comap (algebraMap K L)

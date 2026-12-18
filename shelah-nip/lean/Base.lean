@@ -2,17 +2,17 @@ import Mathlib.Algebra.Algebra.Operations
 import Mathlib.RingTheory.Finiteness.Subalgebra
 import Mathlib.Algebra.Order.BigOperators.Expect
 
-/-! D2 共用定义。子空间取自同一个域 L，以有限常数域 F 为标量。 -/
+/-! Shared D2 definitions. Subspaces live in a field L with scalars from a finite constant subfield F. -/
 open scoped Pointwise BigOperators Classical
 open Submodule
 noncomputable section
 namespace D2
 
 variable {F L Γ : Type*} [Field F] [Field L] [Algebra F L]
-/-- 有理数值的事件指示量。 -/
+/-- Rational-valued event indicator. -/
 def mark (p : Prop) : ℚ := if p then 1 else 0
 
-/-- 主色出现之前的方向性非打散条件。 -/
+/-- Directional non-shattering condition before establishing a dominant color. -/
 def NoAffine (F : Type*) [Field F] [Algebra F L] (col : L → Γ) (n : ℕ) : Prop :=
   ¬∃ (x y : Fin n → L) (h : Fin n → Γ) (u : Set (Fin n) → F),
      ∀ (S : Set (Fin n)) (i : Fin n), col (x i + u S • y i) = h i ↔ i ∈ S
@@ -25,7 +25,7 @@ def Line (F : Type*) [Field F] [Algebra F L] [Fintype F]
     (col : L → Γ) (δ : ℚ) : Prop :=
   ∀ x y : L, ∃ h : Γ, (𝔼 a : F, mark (col (x + a • y) ≠ h)) ≤ δ
 
-/-- 主色下的一向量检验，允许 t = 0。 -/
+/-- Single-vector test for dominant-color equivalence, allowing t = 0. -/
 def Eqv (C : Submodule F L → Γ) (A B : Submodule F L) : Prop :=
   ∀ t : L, C (A ⊔ F ∙ t) = C (B ⊔ F ∙ t)
 

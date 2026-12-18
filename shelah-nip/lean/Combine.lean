@@ -9,7 +9,7 @@ noncomputable section
 namespace D2
 variable {L : Type*} [Field L] {q k n : ℕ}
 
-/-- 原域中固定环公式的无模式条件。此处的 k 不随选取常数域而变化。 -/
+/-- Pattern-avoidance bound for a fixed ring formula in L; k does not depend on the chosen constant subfield. -/
 def NoPatterns (L : Type*) [Field L] (q k : ℕ) : Prop :=
   ¬ ∃ (x y : Fin k → L) (h : Fin k → Set L) (u : Set (Fin k) → L),
      ∀ S i, kth q (x i + u S*y i) = h i ↔ i ∈ S
@@ -46,7 +46,7 @@ theorem line_of_hit (F D : Subfield L) [Fintype F] [Fintype D] (leDF : D ≤ F)
   exact ⟨j u,mem_image_of_mem _ (mem_univ u),j v,mem_image_of_mem _ (mem_univ v),
     fun huv => hne (congrArg Subtype.val (j.injective huv)),he⟩
 
-/-- 明确量词顺序，先固定一维、广度两个公式的界和 D，最后选 F。 -/
+/-- Explicit quantifier order: fix the line and breadth bounds and D first, then choose F. -/
 theorem thresholds (n k d : ℕ) (hn : 2 ≤ n) (hd : 1 < d) :
     ∃ (δ : ℚ) (N : ℕ), 0 < δ ∧ (n : ℚ)*(2^n*(2*δ)) < 1 ∧
     ∀ Q : ℕ, N ≤ Q → n ≤ Q ∧ 2*d ≤ Q ∧
@@ -80,7 +80,7 @@ def LocalTest (R : Subring L) : Prop :=
     (a ≠ 0 ∧ a⁻¹ ∈ R) ∨ (b ≠ 0 ∧ b⁻¹ ∈ R)
 
 
-/-- 一次固定碰撞窗口、两个固定无打散界，以及任意扩大的有限子域。 -/
+/-- Combine a fixed collision window, two fixed non-shattering bounds, and arbitrarily large finite subfields. -/
 theorem build_from_hit (D : Subfield L) [Fintype D]
     (large : ∀ N : ℕ, ∃ (F : Subfield L) (_ : Fintype F), D ≤ F ∧ N ≤ Fintype.card F)
     (hc : Hit q (points D)) (hp : NoPatterns L q k)

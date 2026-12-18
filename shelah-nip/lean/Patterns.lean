@@ -1,15 +1,15 @@
 import DefinLogic
 import Combine
 
-/-! 将纯环语言 NIP 的有限模式表述代入三条具体公式。 -/
+/-! Instantiate finite-pattern ring-language NIP for the three concrete formulas. -/
 open FirstOrder FirstOrder.Language
 open scoped Classical
 noncomputable section
 namespace D2
 attribute [local instance] FirstOrder.Ring.compatibleRingOfRing
 
-/-- 对每个固定环公式（允许域内参数），存在不能打散的有限长度。
-r 索引对象变量，s 索引实例参数。 -/
+/-- For every fixed ring formula (with parameters from the ring), there is a finite length that cannot be shattered.
+r indexes object variables and s indexes parameter tuples. -/
 def RingNIP (L : Type*) [CommRing L] : Prop :=
   ∀ (r s : Type) [Finite r] [Finite s] (X : Set ((r ⊕ s) → L)), (Set.univ : Set L).Definable ring X →
     ∃ k : ℕ, 2 ≤ k ∧ ¬ ∃ (y : Fin k → s → L) (u : Set (Fin k) → r → L),

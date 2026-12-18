@@ -11,7 +11,7 @@ namespace D2
 attribute [local instance] FirstOrder.Ring.compatibleRingOfRing
 variable {L : Type*} [Field L] {p : ℕ} [Fact p.Prime] [CharP L p]
 
-/-- 有限域的点。 -/
+/-- Underlying finite set of points of a finite subfield. -/
 theorem points_card (U : Subfield L) [Fintype U] : (points U).card = Fintype.card U := by
   unfold points
   rw [Finset.card_image_of_injective _ Subtype.val_injective, Finset.card_univ]
@@ -21,8 +21,8 @@ theorem points_mem (U : Subfield L) [Fintype U] : ∀ x ∈ points U, x ∈ U :=
   obtain ⟨a,_,rfl⟩ := Finset.mem_image.mp hx
   exact a.property
 
-/-- 将 U 的有限点集看成 F 上有限维子空间的一组生成元；
-    无须假设 U 与 F 存在包含关系。 -/
+/-- View the finite point set of U as generators of a finite-dimensional F-subspace;
+    no inclusion between U and F is required. -/
 theorem rich_of_evidence {F : Subfield L} {Γ : Type*} {col : L → Γ}
     {C : Submodule F L → Γ} {n : ℕ} (e : Evidence col C n)
     (hproper : ∃ x : L, x ≠ 0 ∧ col x ≠ col 1)
@@ -47,7 +47,7 @@ theorem rich_of_evidence {F : Subfield L} {Γ : Type*} {col : L → Γ}
   rintro _ ⟨u,hu,rfl⟩
   exact U.mul_mem hx hu
 
-/-- 无须预设正特征 NIP 整环的局部性，直接得到赋值环。 -/
+/-- Directly construct the valuation ring without assuming locality of positive-characteristic NIP domains. -/
 theorem direct_core [Infinite L] (h : RingNIP L) (q : ℕ) (tower : Tower L p q)
     (hq : ∃ x : L, x ≠ 0 ∧ kth q x ≠ kth q 1) :
     ∃ R : Subring L, (Set.univ : Set L).Definable₁ ring (R : Set L) ∧ R ≠ ⊤ ∧

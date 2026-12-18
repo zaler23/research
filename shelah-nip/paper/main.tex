@@ -46,7 +46,7 @@
 \begin{document}
 
 \begin{abstract}
-We prove the positive-characteristic branch of Shelah's conjecture for NIP fields without assuming finite dp-rank, finite index of power cosets, an ambient definable topology, saturation, or perfection. Specifically, if $K$ is an infinite field of characteristic $p>0$ whose first-order theory in the pure language of rings is NIP and which is not separably closed, then $K$ admits a nontrivial Henselian valuation whose valuation ring is definable in the pure language of rings using finitely many parameters from $K$.
+We prove the positive-characteristic branch of Shelah's conjecture for NIP fields without assuming finite dp-rank, finite index of power cosets, an ambient definable topology, saturation, or perfection. Specifically, if $K$ is an infinite field of characteristic $p>0$ whose first-order theory in the pure language of rings is NIP and which is not separably closed, then $K$ admits a nontrivial Henselian valuation whose valuation ring is definable in the pure language of rings using finitely many parameters from $K$. At the manuscript level, combining this result with equicharacteristic-$p$ NIP transfer and classification theorems of Jahnke and Anscombe--Jahnke yields the canonical complete-theory classification $(K, v_K) \models T^{\mathrm{sd}}_e(\widetilde{\F}_p, \Gamma)$ for every such field (Corollary~\ref{cor:canonical-classification}).
 
 The proof uses standard Galois, Kummer, and valuation theory (via Mathlib) and has been formally verified in Lean~4.36.0 against Mathlib~v4.36.0 (\code{D2.shelah\_positive}), with no external mathematical theorem hypotheses and only the three standard Lean axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. Starting from Artin--Schreier quotient interpolation to obtain Artin--Schreier surjectivity and a finite separable extension $L/K$ admitting a degree-$q$ Kummer extension $T/L$ ($q \neq p$) together with a constant-field tower, we combine Frobenius subfield recognition, finite-field trace shattering, affine second-moment concentration, and simultaneous translation sampling on finite-dimensional subspaces over a fixed finite subfield $F$. This yields a congruence relation on finite-dimensional $F$-subspaces with uniformly bounded generator breadth. Its directed stabilizer ring is definable, proper, local, and closed under Lagrange reciprocal splitting, hence a nontrivial valuation ring; restricting to $K$ and applying base-field coordinate interpretation to finite integral subalgebras establishes Henselianity directly.
 \end{abstract}
@@ -71,8 +71,32 @@ Let $K$ be an infinite NIP field of characteristic $p>0$, and let $V \subseteq K
 \end{theorem}
 \noindent\emph{Formalization:} \code{D2.definable\_valuation\_henselian} (\code{Shelah.lean}).
 
+Combining Theorem~\ref{thm:main} with the equicharacteristic-$p$ NIP transfer theorem of Jahnke~\cite{Jahnke2024} and the classification of NIP Henselian valued fields by Anscombe and Jahnke~\cite{AnscombeJahnke2024} yields a complete structural and elementary-theory description of every infinite non-separably-closed positive-characteristic NIP field equipped with its canonical Henselian valuation.
+
+\begin{corollary}[Canonical classification of positive-characteristic NIP fields]\label{cor:canonical-classification}
+Let $K$ be an infinite field of characteristic $p>0$ whose pure ring structure is NIP and which is not separably closed. Let $v_K$ denote the canonical Henselian valuation on $K$, with value group $\Gamma := v_K K$, residue field $k := K v_K$, and imperfection degree $e \in \N \cup \{\infty\}$ (so $[K : K^p] = p^e$, with $e = \infty$ if $[K : K^p]$ is infinite). Then:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+  \item $v_K$ is nontrivial, the residue field $k$ is algebraically closed ($k \models \mathrm{ACF}_p$), and the value group $\Gamma$ is $p$-divisible;
+  \item $(K, v_K)$ is a \emph{separably defectless} (equivalently, \emph{separably algebraically maximal}) Kaplansky valued field;
+  \item in the valued-field language $\mathcal{L}_{\mathrm{val}}$, we have $(K, v_K) \models T^{\mathrm{sd}}_e(\widetilde{\F}_p, \Gamma)$, the complete NIP theory of~\cite[Theorem~7.1(iii)]{AnscombeJahnke2024}; in particular, when $K$ is perfect ($e = 0$), $(K, v_K) \equiv (\widetilde{\F}_p((\Gamma)), v_\Gamma)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+We trace the five-step, non-circular equicharacteristic-$p$ dependency chain:
+\begin{enumerate}[label=\emph{Step \arabic*.},leftmargin=2.4em]
+  \item \emph{Nontriviality of the canonical Henselian valuation.} By Theorem~\ref{thm:main} (\code{D2.shelah\_positive}), $K$ admits a nontrivial Henselian valuation. By~\cite[Theorem~4.4.2]{EnglerPrestel2005}, the canonical Henselian valuation $v_K$ on $K$ is defined as the unique coarsest Henselian valuation with non-separably-closed residue field if one exists, and otherwise the unique finest Henselian valuation with separably closed residue field. Because $K$ is not separably closed and carries a nontrivial Henselian valuation, $v_K$ is nontrivial.
+  \item \emph{Transfer of NIP to $\mathcal{L}_{\mathrm{val}}$ in equicharacteristic $p$.} By Jahnke's equicharacteristic-$p$ NIP transfer theorem~\cite[Theorem~B and Proposition~3.9]{Jahnke2024}, the expansion $(K, v_K)$ is NIP in $\mathcal{L}_{\mathrm{val}}$. Crucially, the equicharacteristic-$p$ proof in~\cite{Jahnke2024} stays entirely within characteristic $p$---never invoking characteristic-$0$ or mixed-characteristic results---and depends only on uniform definability of $p$-henselian valuations~\cite[Corollary~3.3]{JahnkeKoenigsmann2015}, preservation of NIP under definable and externally definable expansions~\cite[Corollary~3.14]{Simon2015}, Artin--Schreier closedness of infinite positive-characteristic NIP fields~\cite[Corollary~4.4]{KSW2011} (also proved self-containedly in Proposition~\ref{prop:as-surj}), and equicharacteristic-$p$ NIP valued-field reductions~\cite[Proposition~4.1]{JahnkeSimon2020} (see also~\cite[Proposition~4.1]{AnscombeJahnke2024}).
+  \item \emph{Second application of Theorem~\ref{thm:main} to the residue field.} Since $v_K$ is a valuation on a field of characteristic $p$, its residue field $k = K v_K$ also has characteristic $p$. Because $(K, v_K)$ is NIP in $\mathcal{L}_{\mathrm{val}}$, the interpretable pure ring structure $k$ is NIP in $\mathcal{L}_{\mathrm{ring}}$. By the defining property of the canonical Henselian valuation~\cite[Theorem~4.4.2]{EnglerPrestel2005}, $k$ admits no nontrivial Henselian valuation. Applying Theorem~\ref{thm:main} a second time to $k$ therefore shows that $k$ is either finite or separably closed.
+  \item \emph{Separably defectless Kaplansky structure, $p$-divisibility of $\Gamma$, and $k \models \mathrm{ACF}_p$.} Since $(K, v_K)$ is a nontrivial Henselian NIP valued field of equicharacteristic $p$, combining~\cite[Proposition~3.1 and Theorem~5.1(a)]{AnscombeJahnke2024} with~\cite[Proposition~4.1]{JahnkeSimon2020}, \cite[Proposition~5.3]{KSW2011}, and~\cite[Theorem~3.2]{Kuhlmann2016} shows that $(K, v_K)$ is a \emph{separably defectless} (equivalently, \emph{separably algebraically maximal}) Kaplansky valued field, its value group $\Gamma$ is $p$-divisible, and its residue field $k$ is infinite and perfect. In particular, $k$ cannot be finite; combining Step~3 ($k$ separably closed) with perfection yields that $k$ is algebraically closed ($k \models \mathrm{ACF}_p$). This proves~(1) and~(2).
+  \item \emph{Complete $\mathcal{L}_{\mathrm{val}}$-theory classification.} By~\cite[Theorem~7.1(iii) and Section~6]{AnscombeJahnke2024} (building on Delon's equicharacteristic-$p$ Ax--Kochen--Ershov classification~\cite[Theorem~3.1]{Delon1982}), a Henselian separably defectless Kaplansky valued field of equicharacteristic $p$ with imperfection degree $e$, algebraically closed residue field $k \models \mathrm{ACF}_p$, and $p$-divisible value group $\Gamma$ satisfies the complete NIP $\mathcal{L}_{\mathrm{val}}$-theory $T^{\mathrm{sd}}_e(\widetilde{\F}_p, \Gamma)$. In the perfect case $e = 0$, the Hahn series field $(\widetilde{\F}_p((\Gamma)), v_\Gamma)$ is a model of $T^{\mathrm{sd}}_0(\widetilde{\F}_p, \Gamma)$, giving $(K, v_K) \equiv (\widetilde{\F}_p((\Gamma)), v_\Gamma)$ and completing~(3). \qedhere
+\end{enumerate}
+\end{proof}
+
+\noindent\emph{Formalization boundary:} Theorems~\ref{thm:main} and~\ref{thm:henselian-def} are fully verified in Lean~4.36.0 with zero external axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}). Corollary~\ref{cor:canonical-classification} depends on the external literature cited above~\cite{AnscombeJahnke2024,Delon1982,EnglerPrestel2005,Jahnke2024,JahnkeKoenigsmann2015,JahnkeSimon2020,KSW2011,Kuhlmann2016,Simon2015} and is therefore stated solely at the manuscript level, without introducing any external axioms into the Lean formalization.
+
 \begin{remark}[Scope boundary]
-Theorem~\ref{thm:main} is strictly restricted to infinite fields of positive characteristic. It does not imply Shelah's conjecture in characteristic zero, the converse characterization of finite dp-rank fields, or a general classification of NIP structures. Likewise, Theorem~\ref{thm:henselian-def} proves Henselianity specifically for \emph{definable valuation subrings} of infinite positive-characteristic NIP fields rather than re-proving Johnson's full theorem~\cite{Johnson2022} for arbitrary (not necessarily definable or valuation) NIP $\F_p$-domains.
+Theorem~\ref{thm:main} and Corollary~\ref{cor:canonical-classification} are strictly restricted to infinite fields of positive characteristic. They do not imply Shelah's conjecture in characteristic zero, the converse characterization of finite dp-rank fields, or a classification of general NIP structures outside positive-characteristic NIP fields. Likewise, Theorem~\ref{thm:henselian-def} proves Henselianity specifically for \emph{definable valuation subrings} of infinite positive-characteristic NIP fields rather than re-proving Johnson's full theorem~\cite{Johnson2022} for arbitrary (not necessarily definable or valuation) NIP $\F_p$-domains.
 \end{remark}
 
 \subsection{Prior work and precise attribution}
@@ -605,20 +629,38 @@ Table~\ref{tab:lean-map} indexes all 32 Lean modules in exact topological verifi
 
 \begin{thebibliography}{99}
 
+\bibitem{AnscombeJahnke2024}
+S.~Anscombe and F.~Jahnke, \emph{Characterizing NIP henselian fields}, J.~Lond.\ Math.\ Soc.~(2) \textbf{109} (2024), no.~3, Paper No.~e12868, doi:10.1112/jlms.12868 (arXiv:1911.00309v3).
+
 \bibitem{Boissonneau2021}
-B.~Boissonneau, \emph{Artin--Schreier extensions and combinatorial complexity in henselian valued fields}, arXiv:2108.12678v2 (2021).
+B.~Boissonneau, \emph{Artin--Schreier extensions and combinatorial complexity in henselian valued fields}, J.~Symbolic Logic (published online 2024), doi:10.1017/jsl.2024.34 (arXiv:2108.12678v2).
 
 \bibitem{ChernikovHempel2019}
-A.~Chernikov and N.~Hempel (with an appendix by M.~Bays), \emph{On $n$-dependent groups and fields~II}, arXiv:1912.02385v3 (2019).
+A.~Chernikov and N.~Hempel (with an appendix by M.~Bays), \emph{On $n$-dependent groups and fields~II}, Forum Math.\ Sigma \textbf{9} (2021), Paper No.~e38, doi:10.1017/fms.2021.35 (arXiv:1912.02385v3).
 
 \bibitem{CFTY2026}
 G.~Conant, J.~Freitag, C.~Terry, and J.~Ye, \emph{Progress on the Stable Fields Conjecture}, arXiv:2611.31356v2 (2026).
 
+\bibitem{Delon1982}
+F.~Delon, \emph{Quelques propri\'et\'es des corps valu\'es en th\'eorie des mod\`eles}, Th\`ese de Doctorat d'\'Etat, Universit\'e Paris~VII, 1982.
+
 \bibitem{DHK2017}
 K.~Dupont, A.~Hasson, and S.~Kuhlmann, \emph{Definable Valuations induced by multiplicative subgroups and NIP Fields}, arXiv:1704.02910v4 (2017).
 
+\bibitem{EnglerPrestel2005}
+A.~J.~Engler and A.~Prestel, \emph{Valued Fields}, Springer Monographs in Mathematics, Springer, Berlin, 2005, doi:10.1007/3-540-30035-X.
+
 \bibitem{Hempel2014}
-N.~Hempel, \emph{On $n$-dependent groups and fields}, arXiv:1401.4880v3 (2014).
+N.~Hempel, \emph{On $n$-dependent groups and fields}, Math.\ Log.\ Q.\ \textbf{62} (2016), no.~3, 215--224, doi:10.1002/malq.201400080 (arXiv:1401.4880v3).
+
+\bibitem{Jahnke2024}
+F.~Jahnke, \emph{Henselian expansions of NIP fields} (preprint title: \emph{When does NIP transfer from fields to henselian expansions?}), J.~Math.\ Log.\ \textbf{24} (2024), no.~2, Paper No.~2350006, doi:10.1142/S021906132350006X (published online 2023; arXiv:1607.02953v3).
+
+\bibitem{JahnkeKoenigsmann2015}
+F.~Jahnke and J.~Koenigsmann, \emph{Uniformly defining $p$-henselian valuations}, Ann.\ Pure Appl.\ Logic \textbf{166} (2015), no.~7--8, 741--754, doi:10.1016/j.apal.2015.03.003.
+
+\bibitem{JahnkeSimon2020}
+F.~Jahnke and P.~Simon, \emph{NIP henselian valued fields}, Arch.\ Math.\ Logic \textbf{59} (2020), no.~1--2, 167--178, doi:10.1007/s00153-019-00685-8 (arXiv:1606.08472v2).
 
 \bibitem{Johnson2019}
 W.~Johnson, \emph{Dp-finite fields~I: infinitesimals and positive characteristic}, arXiv:1903.11322v2 (2019).
@@ -633,7 +675,7 @@ W.~Johnson, \emph{Dp-finite fields~V: topological fields of finite weight}, arXi
 W.~Johnson, \emph{Dp-finite fields~VI: the dp-finite Shelah conjecture}, arXiv:2005.13989v1 (2020).
 
 \bibitem{Johnson2022}
-W.~Johnson, \emph{Henselianity in NIP $\mathbb{F}_p$-algebras}, arXiv:2111.02095v1 (2021).
+W.~Johnson, \emph{Henselianity in NIP $\mathbb{F}_p$-algebras}, Model Theory \textbf{1} (2022), no.~1, 115--128, doi:10.2140/mt.2022.1.115 (arXiv:2111.02095v1).
 
 \bibitem{Johnson2022Arch}
 W.~Johnson, \emph{Type-definable NIP fields are Artin--Schreier closed}, arXiv:2201.02778v1 (2022).
@@ -642,7 +684,7 @@ W.~Johnson, \emph{Type-definable NIP fields are Artin--Schreier closed}, arXiv:2
 W.~Johnson, \emph{Translating between NIP integral domains and topological fields}, arXiv:2504.10927v1 (2025).
 
 \bibitem{JohnsonICM2026}
-W.~Johnson, \emph{Henselianity and NIP fields}, Proceedings of the International Congress of Mathematicians 2026, doi:10.1137/25M1805412.
+W.~Johnson, \emph{Henselianity and NIP fields}, Proceedings of the International Congress of Mathematicians 2026, Vol.~3, 97--112, doi:10.1137/25M1805412.
 
 \bibitem{JTWY2025}
 W.~Johnson, C.-M.~Tran, E.~Walsberg, and J.~Ye, \emph{Large implies henselian}, arXiv:2508.10886v2 (2025).
@@ -651,7 +693,13 @@ W.~Johnson, C.-M.~Tran, E.~Walsberg, and J.~Ye, \emph{Large implies henselian}, 
 W.~Johnson and J.~Ye, \emph{Strongly stable fields}, arXiv:2610.41430v1 (2026).
 
 \bibitem{KSW2011}
-I.~Kaplan, T.~Scanlon, and F.~O.~Wagner, \emph{Artin--Schreier extensions in NIP and simple fields}, arXiv:1009.5421v1 (2010; theorem/corollary numbering cited from arXiv~v1).
+I.~Kaplan, T.~Scanlon, and F.~O.~Wagner, \emph{Artin--Schreier extensions in NIP and simple fields}, Israel J.~Math.\ \textbf{185} (2011), 141--153, doi:10.1007/s11856-011-0104-7 (arXiv:1009.5421v1; theorem/corollary numbering cited from arXiv~v1).
+
+\bibitem{Kuhlmann2016}
+F.-V.~Kuhlmann, \emph{The algebra and model theory of tame valued fields}, J.~Reine Angew.\ Math.\ \textbf{719} (2016), 1--43, doi:10.1515/crelle-2014-0029.
+
+\bibitem{Simon2015}
+P.~Simon, \emph{A Guide to NIP Theories}, Lecture Notes in Logic \textbf{44}, Cambridge University Press, Cambridge, 2015, doi:10.1017/CBO9781107415133.
 
 \bibitem{SotoMoreno2026}
 P.~A.~Soto Moreno, \emph{On some NIP Fragments of Fields}, arXiv:2602.03261v3 (2026).

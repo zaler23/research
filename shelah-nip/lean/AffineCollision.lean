@@ -9,7 +9,7 @@ namespace D2
 
 variable {F Γ : Type*} [Field F] [Fintype F]
 
-/-- 一组固定的有限测试点只要在排除坏点后必有碰撞，就给出某一色的密度下界。 -/
+/-- A fixed finite test set that forces a collision away from bad points yields a density lower bound for some color. -/
 theorem affine_dense_of_collisions (c : F → Γ) (D : Finset F) (bad : F → Prop)
     (β : ℚ) (hbad : (𝔼 w : F, mark (bad w)) ≤ β)
     (hcollision : ∀ a : F × F, (∀ u ∈ D, ¬ bad (affineEval a u)) →
@@ -103,7 +103,7 @@ private theorem affine_zero_mass (x y : L) (hy : y ≠ 0) :
   rw [Fintype.expect_ite_zero _ hpt 1]
   split <;> simp [inv_nonneg]
 
-/-- 由平移幂陪集的碰撞，以及颜色的缩放不变性，在线上找到密度较大的颜色。 -/
+/-- Collisions on translates of power cosets, together with scaling invariance of colors, yield a high-density color on every affine line. -/
 theorem dense_colors_of_finite_collisions (col : L → Γ) (D : Finset F)
     (hD : 1 < D.card) (hQ : 2 * D.card ≤ Fintype.card F)
     (hscale : ∀ s : L, s ≠ 0 → ∀ l r : L, col (s * l) = col (s * r) ↔ col l = col r)

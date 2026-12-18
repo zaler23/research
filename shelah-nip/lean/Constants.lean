@@ -6,12 +6,12 @@ noncomputable section
 namespace D2
 variable {L : Type*} [Field L] {p q : ℕ}
 
-/-- 只需一条递次 p 倍的常数塔，无需预设 L 完美。 -/
+/-- Only a constant-field tower with degrees growing by factors of p is needed; perfection of L is not assumed. -/
 def Tower (L : Type*) [Field L] (p q : ℕ) : Prop :=
   ∃ e : ℕ, 0 < e ∧ p^e ≡ 1 [MOD q] ∧
     ∀ r : ℕ, ∃ (C : Subfield L) (_ : Fintype C), Fintype.card C = p^(e*p^r)
 
-/-- 若采用 KSW 的全部有限常数推论，费马小定理直接给所需的塔。 -/
+/-- Given all finite constant subfields (as in KSW), Fermat's little theorem directly supplies the tower. -/
 theorem tower_of_constants (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
     (h : ∀ m : ℕ, 0 < m → ∃ (C : Subfield L) (_ : Fintype C), Fintype.card C = p^m) :
     Tower L p q := by

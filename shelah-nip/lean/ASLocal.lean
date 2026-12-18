@@ -7,7 +7,7 @@ namespace D2
 attribute [local instance] FirstOrder.Ring.compatibleRingOfRing
 variable {K : Type*} [Field K] {p : ℕ} [Fact p.Prime] [CharP K p]
 
-/-- R 中主理想的加法群。 -/
+/-- Additive subgroup of a principal ideal in R. -/
 def principal (R : Subring K) (d : K) : AddSubgroup K :=
   R.toAddSubgroup.map (AddMonoidHom.mulLeft d)
 
@@ -28,7 +28,7 @@ theorem principal_power {R : Subring K} {d : K} (hd : d ∈ R)
   rw [pow_succ]
   exact principal_mul (R.pow_mem hy _) hx
 
-/-- R 自身不要求含 K 的所有元素，只需要任意大的标量子域或一个无限子域。 -/
+/-- R is not required to contain all of K, only arbitrarily large finite subfields or an infinite subfield. -/
 def Rich (R : Subring K) : Prop :=
   ∀ N : ℕ, ∃ (F : Subfield K) (S : Finset K), (F:Set K) ⊆ R ∧
       (∀ a ∈ S, a ∈ F) ∧ N < S.card
@@ -69,7 +69,7 @@ theorem RingNIP.as_bound (h : RingNIP K) {R : Subring K}
   rintro ⟨t,x,ht⟩
   exact hn ⟨fun i _ => t i, fun s _ => x s, ht⟩
 
-/-- 关键应用。可定义主理想中的每个元素都有同一主理想内的 AS 原像。 -/
+/-- Key application: every element in a definable principal ideal has an Artin-Schreier preimage in the same principal ideal. -/
 theorem as_onto_of_pattern {R : Subring K}
     (hno : ASBound R p) (hf : Rich R)
     {d : K} (hd : d ∈ R) {y : K} (hy : y ∈ principal R d) :
@@ -97,14 +97,14 @@ theorem as_onto_of_pattern {R : Subring K}
   · refine iff_of_false (fun hc' => hbad ?_) he
     simpa [v, he] using (ASim p J).sub_mem hc' hi
 
-/-- 关键应用。可定义主理想中的每个元素都有同一主理想内的 AS 原像。 -/
+/-- Key application: every element in a definable principal ideal has an Artin-Schreier preimage in the same principal ideal. -/
 theorem as_onto_ideal (h : RingNIP K) {R : Subring K}
     (hr : (Set.univ : Set K).Definable₁ ring (R : Set K)) (hf : Rich R)
     {d : K} (hd : d ∈ R) {y : K} (hy : y ∈ principal R d) :
     y ∈ ASim p (principal R d) :=
   as_onto_of_pattern (h.as_bound hr) hf hd hy
 
-/-- KSW 满射在这里是上式的全域特例。 -/
+/-- KSW Artin-Schreier surjectivity is the full-field special case of the preceding theorem. -/
 theorem as_surjective [Infinite K] (h : RingNIP K) (a : K) : ∃ u : K, u^p-u = a := by
   have ht : Rich (⊤ : Subring K) := by
     intro N
@@ -128,7 +128,7 @@ theorem as_difference {R : Subring K} {x : K} (hx : x ∈ R) :
     _ = x * (x^(p-1) - 1) := by rw [show (x-1)*s = _ from mul_geom_sum x (p-1)]
     _ = _ := by rw [mul_sub, ← pow_succ', Nat.sub_add_cancel hp, mul_one]
 
-/- 局部性只用一个具体的主理想 x(1-x)R。 -/
+/- Locality uses only the single principal ideal x(1-x)R. -/
 theorem as_local_of_pattern {R : Subring K}
     (hno : ASBound R p) (hf : Rich R) :
     IsLocalRing R := by
@@ -165,7 +165,7 @@ theorem as_local_of_pattern {R : Subring K}
     rw [hprod] at hu'
     exact isUnit_of_mul_isUnit_left hu'
 
-/- 局部性只用一个具体的主理想 x(1-x)R。 -/
+/- Locality uses only the single principal ideal x(1-x)R. -/
 include p in
 theorem as_local (h : RingNIP K) {R : Subring K}
     (hr : (Set.univ : Set K).Definable₁ ring (R : Set K)) (hf : Rich R) :

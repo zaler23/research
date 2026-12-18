@@ -1,0 +1,35 @@
+name: Verify Lean 4.36.0 Formalization
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shelah-nip
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify SHA-256 manifest of frozen Lean modules
+        run: (cd lean && sha256sum -c direct.sha256)
+
+      - name: Install elan
+        run: |
+          curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch prebuilt Mathlib v4.36.0 cache
+        run: lake exe cache get
+
+      - name: Build Shelah via Lake
+        run: lake build Shelah
+
+      - name: Clean-room compile and leanchecker kernel replay
+        run: REPLAY=1 lake env sh lean/check.sh

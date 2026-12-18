@@ -24,7 +24,7 @@ theorem mark_product {I : Type*} [Fintype I] (p : I → Prop) :
     symm
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [mark, hi])
 
-/-- 不存在命中的概率至多为期望命中数的倒数。 -/
+/-- The probability of zero hits is at most the reciprocal of the expected number of hits. -/
 theorem missing_le_inv_mean {Ω X : Type*} [Fintype Ω] [Nonempty Ω]
     [Fintype X] [Nonempty X] (p : Ω → X → Prop) (μ : ℚ) (hμ : 0 < μ)
     (hmean : ∀ x : X, (𝔼 a : Ω, mark (p a x)) = μ)

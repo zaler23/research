@@ -25,7 +25,7 @@ theorem miss_both (a b : Γ) (h : a ≠ b) (c : Γ) :
     1 ≤ miss c a + miss c b := by
   simpa only [miss_ne h, miss_sym a c, miss_sym b c] using miss_tr a b c
 
-/-- 先取一个共同的线内随机平移量，再比较相邻两点。 -/
+/-- Sample a shared random shift along the line before comparing adjacent points. -/
 theorem shift_miss (hl : Line F col δ) (h : W.FG) {b : L} (hb : b ∈ W) :
     av W (fun a => miss (col a) (col (a+b))) ≤ 2*δ := by
   let f (x : L) := miss (col x) (col (x+b))
@@ -79,7 +79,7 @@ theorem av_field_mul (h : W.FG) {t : F} (ht : t ≠ 0) (f : L → ℚ) :
   rw [av_repr h, av_repr h]
   exact Fintype.expect_equiv (Equiv.smulRight ht : W ≃ W) (fun w => f (t • w.val)) (fun w => f w.val) (fun w => rfl)
 
-/-- 在 w 上逐点做的一次投票，有超过半数记录了整个和空间的主色。 -/
+/-- Pointwise voting over w agrees with the dominant color of the full sum space on a strict majority. -/
 theorem vote (hl : Line F col δ) (hA : A.FG) (hW : W.FG) :
     av W (fun w => miss (chief hl (A ⊔ F ∙ w)) (chief hl (A ⊔ W))) ≤
       4*δ + 1/(Fintype.card F : ℚ) := by
@@ -142,7 +142,7 @@ theorem add_agree (hl : Line F col δ) (hd : 4*δ+1/(Fintype.card F:ℚ) < 1/2)
   rw [sup_assoc, sup_assoc]
   exact chief_same_add hl hd hA hB (hW.sup (fg_span_singleton t)) he
 
-/-- 只用乘法保色和非零色上的消去性。 -/
+/-- Uses only multiplicative color preservation and cancellation on nonzero colors. -/
 structure ColourLaw (col : L → Γ) : Prop where
   scale : ∀ (x a b : L), col a = col b → col (x*a) = col (x*b)
   cancel : ∀ (x a : L), a ≠ 0 → col (x*a) = col a → col x = col 1

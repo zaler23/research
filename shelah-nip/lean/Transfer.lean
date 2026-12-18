@@ -88,7 +88,7 @@ theorem read_td (s : Fin d → I) : TD b (fun x : I → K => read b (x ∘ s)) :
   exact ring_term_var _
 
 
-/-- 每量化一个 L 中元素，在 K 上只需量化 d 个坐标。 -/
+/-- Each quantifier over L translates into d quantifiers over coordinates in K. -/
 theorem trans {m : ℕ} (φ : ring.BoundedFormula J m)
     (v : (I → K) → J → L) (w : (I → K) → Fin m → L)
     (hv : ∀ j, TD b (fun x => v x j)) (hw : ∀ i, TD b (fun x => w x i)) :

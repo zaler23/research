@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Definable Henselian Valuations on Positive-Characteristic NIP Fields"
+message: "If you use this Lean formalization or manuscript, please cite it using the metadata below."
+type: software
+authors:
+  - name: "z"
+repository-code: "https://github.com/zaler23/research"
+url: "https://github.com/zaler23/research"
+license: Apache-2.0
+date-released: "2026-12-18"
+abstract: >-
+  Proof and axiom-free Lean 4.36.0 / Mathlib v4.36.0 formalization of the
+  positive-characteristic branch of Shelah's conjecture on NIP fields
+  (D2.shelah_positive and D2.definable_valuation_henselian), together with a
+  manuscript deriving the canonical Anscombe-Jahnke complete-theory
+  classification corollary (Corollary 1.3). Source code and verification
+  scripts are licensed under Apache-2.0; the manuscript under
+  shelah-nip/paper/ is licensed under CC-BY-4.0.
+keywords:
+  - lean4
+  - mathlib4
+  - model-theory
+  - nip-fields
+  - henselian-valuations
+  - formal-verification

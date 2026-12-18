@@ -9,7 +9,7 @@ namespace D2
 
 variable {A : Type*} [CommRing A] [IsDomain A] [IsLocalRing A]
 
-/-- 在含全部根的局部整环中，模极大理想的简单根已可提升。 -/
+/-- In a local integral domain containing all roots of a monic polynomial, a simple root modulo the maximal ideal lifts. -/
 theorem lift_in_local_split {f : A[X]} (hm : f.Monic) (hs : f.Splits)
     (a : A) (ha : f.eval a ∈ maximalIdeal A) (hd : IsUnit (f.derivative.eval a)) :
     ∃ b : A, f.eval b = 0 ∧ b - a ∈ maximalIdeal A ∧ IsUnit (f.derivative.eval b) := by

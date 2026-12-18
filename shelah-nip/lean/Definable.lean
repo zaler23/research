@@ -109,7 +109,7 @@ private theorem single_arity_definable (hl : Line F (kth (L := L) q) δ) (hδ : 
   have hd := (hne.inter (single_arity_equiv_definable hl hδ k)).exists_of_finite
   simpa [Set.mem_inter_iff] using hd
 
-/-- 对有统一有限生成元上界的稳定环，有限常数域的元素就是环公式所需的参数。 -/
+/-- For a stabilizer ring with a uniform finite generator bound, elements of the finite constant subfield suffice as ring-formula parameters. -/
 theorem stable_ring_definable
     (hl : Line F (kth (L := L) q) δ) (hd : 4*δ+1/(Fintype.card F : ℚ)<1/2)
     (R : Subring L) {n : ℕ}

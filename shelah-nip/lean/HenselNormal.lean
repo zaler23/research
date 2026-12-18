@@ -10,8 +10,8 @@ namespace D2
 
 variable {K E : Type*} [Field K] [Field E] [Algebra K E] [Normal K E]
 
-/-- 在正规扩张中，固定于所有自同构的可分元属于基域。用一个有单位导数的
-    消去多项式确保该元可分，不要求整个正规扩张可分。 -/
+/-- In a normal extension, a separable element fixed by all automorphisms lies in the base field.
+    An annihilating polynomial with nonzero derivative witnesses separability without assuming the whole extension is separable. -/
 theorem mem_base_of_fixed_simple_root (p : K[X]) (x : E) (hx : aeval x p = 0)
     (hd : aeval x p.derivative ≠ 0) (hfixed : ∀ σ : E ≃ₐ[K] E, σ x = x) :
     x ∈ (algebraMap K E).range := by

@@ -117,7 +117,7 @@ theorem ring_kth_definable {f g : (I → L) → L}
   · rintro ⟨t, ht0, he⟩
     exact ⟨t (), ht0, he⟩
 
-/-- 有限次试验的平均误差严格低于阈值，由有限并交表达。 -/
+/-- Average error over finitely many trials being strictly below a threshold is expressed by finite unions and intersections. -/
 theorem ring_expect_lt_definable {T : Type*} [Fintype T]
     (P : T → (I → L) → Prop) (hP : ∀ t, A.Definable ring {v | P t v}) (ε : ℚ) :
     A.Definable ring {v | (𝔼 t : T, mark (¬ P t v)) < ε} := by

@@ -9,7 +9,7 @@ namespace D2
 variable {F L Γ : Type*} [Field F] [Field L] [Algebra F L] [Fintype F]
 variable {A B W : Submodule F L}
 
-/-- 平均只用于有限生成空间。其他输入的值不参与推理。 -/
+/-- Averages are used only on finitely generated subspaces; values on other inputs are irrelevant. -/
 @[instance_reducible] def finW (h : W.FG) : Fintype W := by
   letI := Module.Finite.of_fg h
   letI : Finite W := Module.finite_of_finite F
@@ -87,7 +87,7 @@ theorem av_shift (h : W.FG) {a : L} (ha : a ∈ W) (f : L → ℚ) :
   exact Fintype.expect_equiv (Equiv.addRight (⟨a,ha⟩ : W)) _ _ fun _ => rfl
 
 
-/-- 把一个子空间均匀相加，正好是和空间的均匀平均，交集可以很大。 -/
+/-- Averaging uniformly over two subspaces equals the uniform average over their sum, even with large intersection. -/
 theorem av_sup (hA : A.FG) (hB : B.FG) (f : L → ℚ) :
     av (A ⊔ B) f = av A fun a => av B fun b => f (a+b) := by
   have hS := hA.sup hB
@@ -110,7 +110,7 @@ theorem av_sup (hA : A.FG) (hB : B.FG) (f : L → ℚ) :
       refine Eq.trans ?_ (av_shift hB hy (fun b => f ((a+x)+b)))
       exact av_congr hB fun b _ => by congr 1; abel
 
-/-- 满射加性映射给出均匀推前。 -/
+/-- A surjective additive map pushes the uniform average forward. -/
 theorem av_image {T : Type*} [AddCommGroup T] [Fintype T] (hW : W.FG)
     (g : T → L) (gadd : ∀ x y, g (x+y) = g x + g y)
     (ge : ∀ x, x ∈ W ↔ ∃ a, g a = x) (f : L → ℚ) :

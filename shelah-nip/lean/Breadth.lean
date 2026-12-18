@@ -9,7 +9,7 @@ variable {F L Γ : Type*} [Field F] [Field L] [Algebra F L] [Fintype F]
 variable {col : L → Γ} {δ : ℚ}
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-/-- 先固定每一行共用的偏置，再取列向量，防止每个模式偷换参数。 -/
+/-- Fix a shared row offset before sampling column vectors so parameters cannot vary per pattern. -/
 theorem simultaneous (hl : Line F col δ)
     (A : ι → Submodule F L) (B : κ → Submodule F L)
     (hA : ∀ i, (A i).FG) (hB : ∀ j, (B j).FG)

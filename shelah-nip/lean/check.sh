@@ -1,5 +1,5 @@
 #!/bin/sh
-# 在 Lean 4.36.0 和 Mathlib v4.36.0 下运行。临时目录只放此次编译出的 olean。
+# Run under Lean 4.36.0 and Mathlib v4.36.0. Compiled .olean files are placed only in a temporary directory.
 set -eu
 cd "$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 LEAN=${LEAN:-lean}
